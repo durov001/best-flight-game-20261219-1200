@@ -1,828 +1,825 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1280">
-<title>LANTERN LINE — outrun the storm, bring everyone home</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>AMBER REACH</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#0b1026;font-family:"Noto Sans Condensed","Arial Narrow",sans-serif;color:#fff;overflow:hidden}
-#stage{position:relative;width:1280px;height:800px;margin:0 auto;overflow:hidden;background:#141a38;box-shadow:0 0 60px #000}
-.screen{position:absolute;inset:0;display:none}.screen.on{display:block}
-.disp{font-family:"Noto Serif Black","Noto Serif Display",Georgia,serif;font-weight:900;letter-spacing:0}
-.black{font-family:"Noto Sans Black","Noto Sans","Arial Black",sans-serif;font-weight:900}
-.gold{color:#ffb02e}.cream{color:#fff3d6}.red{color:#ff4b3e}.teal{color:#37e0c8}
-.panel{background:linear-gradient(180deg,#1a1d2e,#10121f);border:2px solid #c98a2d;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,220,150,.25)}
-.paper{background:linear-gradient(180deg,#fff6dc,#f7e7bd);color:#241a10;border:2px solid #d8b96a;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
-.chip{display:inline-block;padding:2px 9px;border-radius:5px;font-weight:800;letter-spacing:.04em}
-button{font:inherit;cursor:pointer}
-/* grain + vignette, one visual language */
-#stage:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:60;opacity:.16;mix-blend-mode:overlay;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
-#stage:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:59;box-shadow:inset 0 0 90px rgba(20,8,0,.55)}
-/* ===== top HUD (cover + cockpit) ===== */
-.topbar{position:absolute;left:0;right:0;top:0;height:64px;z-index:20;display:flex;align-items:stretch;gap:0;background:linear-gradient(180deg,#171a2c,#0d0f1c);border-bottom:3px solid #c98a2d}
-.logo{padding:6px 14px 4px 16px;line-height:.95}
-.logo .t{font-size:31px;color:#ffb02e;text-shadow:2px 2px 0 #5a2405,0 0 18px rgba(255,150,20,.35)}
-.logo .s{font-size:11px;letter-spacing:.14em;color:#ffe9bd;font-weight:800}
-.sortie{padding:8px 14px;border-left:1px solid #3a3f5c;line-height:1.05}
-.sortie b{font-size:16px;letter-spacing:.06em}.sortie span{display:block;font-size:15px;color:#ffd98a;font-weight:800;letter-spacing:.05em}
-.landfall{flex:1;margin:5px 10px;padding:4px 14px;display:flex;align-items:center;gap:16px}
-.landfall .lab{font-size:12px;letter-spacing:.16em;color:#ffe9bd;font-weight:900;line-height:1.15}
-.landfall .lab i{display:block;font-style:normal;color:#ff7a5c;letter-spacing:.08em}
-.walltrack{flex:1;height:16px;position:relative;border-bottom:2px dotted #8a93b8}
-.walltrack:before{content:"◉";position:absolute;left:46%;top:-7px;color:#ffb02e;font-size:17px}
-.walltrack:after{content:"⚓";position:absolute;right:0;top:-8px;color:#ffe9bd;font-size:16px}
-.walltrack small{position:absolute;left:0;top:17px;font-size:10.5px;color:#cdd6ff;font-weight:700;letter-spacing:.03em;white-space:nowrap}
-.clock{font-size:46px;line-height:1;color:#ffb02e;text-shadow:2px 2px 0 #000,0 0 22px rgba(255,150,20,.45);padding-right:6px}
-.stat{padding:7px 13px;border-left:1px solid #3a3f5c;text-align:left;line-height:1}
-.stat small{font-size:11px;letter-spacing:.14em;color:#ffe9bd;font-weight:900}
-.stat b{display:block;font-size:25px;margin-top:2px}
-.viewbtn{margin:7px 10px 7px 4px;padding:5px 12px;text-align:center;line-height:1.25}
-.viewbtn b{font-size:14px;letter-spacing:.08em}.viewbtn span{display:block;font-size:11.5px;color:#ffd98a;font-weight:800}
-.phasebar{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:19;width:730px;padding:5px 12px;display:flex;align-items:center;gap:12px}
-.phasebar .ph b{font-size:17px;letter-spacing:.05em}.phasebar .ph span{display:block;font-size:11.5px;white-space:nowrap;color:#ffd98a;font-weight:800;letter-spacing:.05em}
-.ladder{margin-left:auto;display:flex;gap:5px}
-.ladder div{padding:3px 10px;border:1.5px solid #6a5a34;border-radius:5px;text-align:center;line-height:1.05;color:#b9a678;font-weight:900;font-size:12px;letter-spacing:.05em;background:#191b28}
-.ladder div b{display:block;font-size:13px}
-.ladder div.hot{background:linear-gradient(180deg,#ffd34d,#f28c13);color:#2a1500;border-color:#ffe9a8;box-shadow:0 0 16px rgba(255,170,30,.75)}
-/* side panels */
-.side{position:absolute;top:126px;width:216px;z-index:18;padding:11px 13px}
-.side h4{font-size:13px;letter-spacing:.12em;color:#3a2a12}
-.goals{left:12px}.goals .stage{color:#c22e1f;font-weight:900;letter-spacing:.05em;font-size:15px}
-.goals h3{font-size:21px;line-height:1.05;margin:2px 0 7px;color:#241a10}
-.goals li{list-style:none;font-size:15.5px;font-weight:700;padding:2.5px 0;color:#3a2c18}
-.goals li .box{display:inline-block;width:15px;height:15px;border:2px solid #7a5c28;border-radius:3px;margin-right:7px;vertical-align:-2px;text-align:center;line-height:12px;font-size:12px;color:#1d7a3a;background:#fffdf4}
-.goals li.done{color:#6a5836}.goals li small{display:block;margin-left:24px;font-size:12.5px;color:#8a6a30}
-.chart{margin-top:9px;background:#e8f2e4;border:2px solid #9db894;border-radius:50%/46%;height:118px;position:relative;overflow:hidden}
-.chart svg{position:absolute;inset:0;width:100%;height:100%}
-.chartlab{display:flex;justify-content:space-between;font-weight:900;font-size:13px;margin-top:4px;color:#3a2a12}
-.airframe{right:12px;color:#fff}
-.airframe h4{color:#ffe9bd;display:flex;justify-content:space-between;font-size:15px}
-.airframe h4 b{font-size:19px;color:#fff}
-.dmg{font-size:15px;font-weight:900;line-height:1.35;margin-top:4px}
-.dmg small{display:block;font-size:11.5px;color:#cdd6ff;font-weight:700}
-.fuelbar{height:13px;background:#262a42;border:1.5px solid #c98a2d;border-radius:3px;overflow:hidden;margin:3px 0 7px}
-.fuelbar i{display:block;height:100%;background:linear-gradient(90deg,#37e0c8,#1d9e8a)}
-.decision{margin-top:9px;padding:8px 10px;background:linear-gradient(180deg,#fff6dc,#f3dfae);color:#241a10;border-radius:7px;border:2px solid #d8b96a}
-.decision h5{color:#c22e1f;font-size:15px;letter-spacing:.06em}
-.decision p{font-size:13px;font-weight:700;line-height:1.3}
-.decision .opt{margin-top:5px;font-size:13px;font-weight:800}.decision .opt b{background:#241a10;color:#ffd98a;border-radius:3px;padding:0 6px;margin-right:5px}
-.decision .opt small{display:block;margin-left:26px;color:#7a5c28;font-weight:700}
-.radio{position:absolute;left:12px;bottom:196px;width:470px;z-index:18;padding:8px 14px 9px 66px;min-height:58px}
-.radio .ava{position:absolute;left:9px;top:8px;width:44px;height:44px;border-radius:9px;background:radial-gradient(circle at 50% 38%,#ffd9a8 0 34%,#2a7a8c 35% 100%);border:2px solid #c98a2d;display:grid;place-items:center;font-size:21px}
-.radio .who{position:absolute;top:-11px;left:64px;background:#e8b64c;color:#241a10;font-weight:900;font-size:12px;letter-spacing:.1em;padding:1px 12px;border-radius:3px;border:1.5px solid #8a5c14}
-.radio p{font-size:16.5px;font-weight:700;line-height:1.25;color:#2c2010}
-/* tapes */
-.tape{position:absolute;top:196px;z-index:17;width:64px;text-align:center}
-.tape .lab{font-size:12px;font-weight:900;letter-spacing:.14em;color:#ffe9bd;text-shadow:1px 1px 0 #000}
-.tape .rail{height:208px;margin-top:3px;background:linear-gradient(180deg,rgba(16,18,32,.55),rgba(16,18,32,.25));border-left:2px solid rgba(255,220,150,.7);position:relative;color:#ffe9bd;font-weight:800;font-size:13px}
-.tape .rail span{position:absolute;right:8px;transform:translateY(-50%)}
-.tape .rail span:before{content:"—";position:absolute;right:-16px;color:#ffd98a}
-.tape .val{position:absolute;left:50%;transform:translate(-50%,-50%);background:#10121f;border:2.5px solid #ffb02e;border-radius:6px;padding:1px 13px;font-size:37px;line-height:1.15;box-shadow:0 0 18px rgba(255,160,30,.5);z-index:2}
-.tape .sub{font-size:11.5px;font-weight:900;color:#ffd98a;margin-top:4px;text-shadow:1px 1px 0 #000}
-#tapeSpd{left:238px}#tapeAlt{right:238px}
-.heading{position:absolute;top:140px;left:50%;transform:translateX(-50%);z-index:17;text-align:center}
-.heading .tape2{width:330px;height:22px;border-bottom:2px solid rgba(255,220,150,.75);position:relative;color:#ffe9bd;font-weight:900;font-size:13px;text-shadow:1px 1px 0 #000}
-.heading .tape2 span{position:absolute;transform:translateX(-50%)}
-.heading .lab{font-size:12px;font-weight:900;letter-spacing:.16em;color:#ffe9bd;margin-top:3px;text-shadow:1px 1px 0 #000}
-.heading .val{display:inline-block;background:#10121f;border:2.5px solid #ffb02e;border-radius:6px;padding:0 16px;font-size:34px;line-height:1.2;box-shadow:0 0 18px rgba(255,160,30,.5)}
-.tag{position:absolute;z-index:16;padding:5px 11px;background:rgba(13,15,28,.88);border:1.5px solid #c98a2d;border-radius:6px;font-weight:900;line-height:1.2;box-shadow:0 5px 14px rgba(0,0,0,.4)}
-.tag small{display:block;font-size:12px;color:#ffd98a;letter-spacing:.04em}
-.bigpay{position:absolute;z-index:16;font-size:47px;color:#ffb02e;text-shadow:3px 3px 0 #4a1c02,0 0 30px rgba(255,150,20,.65);letter-spacing:.01em}
-/* instruments */
-.instr{position:absolute;left:0;right:0;bottom:24px;height:134px;z-index:20;background:linear-gradient(180deg,#1c1f31,#0c0e1a);border-top:3px solid #c98a2d;display:flex;align-items:stretch;padding:8px 12px;gap:10px}
-.instr .who2{width:118px;padding:4px 8px;line-height:1.3}
-.instr .who2 b{font-size:13px;letter-spacing:.08em;color:#ffe9bd}
-.instr .who2 .no{display:inline-block;background:#fff3d6;color:#241a10;font-weight:900;padding:0 8px;border-radius:3px;margin:3px 0}
-.instr .who2 span{display:block;font-size:13.5px;font-weight:800;color:#ffd98a}
-.gauges{flex:1;display:flex;flex-direction:column;gap:5px}
-.annun{display:flex;gap:5px}
-.annun div{flex:1;text-align:center;font-size:12px;font-weight:900;letter-spacing:.07em;padding:3px 0;border-radius:4px;background:#262a42;color:#8a93b8;border:1.5px solid #3a3f5c}
-.annun div.on{background:linear-gradient(180deg,#ffd34d,#f28c13);color:#2a1500;border-color:#ffe9a8}
-.annun div.warn{background:linear-gradient(180deg,#ff6a4d,#c22e1f);color:#fff;border-color:#ffb0a0}
-.grow{display:flex;gap:8px;align-items:center;justify-content:space-between}
-.gauge{width:80px;height:80px;position:relative;flex:none}
+body{background:#111;font-family:'Noto Sans Condensed','Arial Narrow',sans-serif;overflow:hidden}
+#stage{position:relative;width:1280px;height:800px;margin:0 auto;overflow:hidden;background:#1c2226;color:#fff}
+.frame{display:none;position:absolute;inset:0}.frame.on{display:block}
+.topbar{height:52px;background:linear-gradient(#2b3136,#171c20);display:flex;align-items:center;gap:18px;padding:0 16px;border-bottom:3px solid #000}
+.logo{font-family:'Noto Sans Display';font-weight:900;font-size:34px;white-space:nowrap;letter-spacing:.5px;color:#ffc21c;text-shadow:2px 2px 0 #3a2400,-1px -1px 0 #3a2400}
+.mission{font-weight:900;font-size:25px;letter-spacing:.4px;white-space:nowrap}
+.thesis{font-weight:800;font-size:20px;letter-spacing:.3px;white-space:nowrap}
+.clock{margin-left:auto;font-weight:900;font-size:38px;color:#ffc21c;text-shadow:2px 2px 0 #000}
+.legstrip{height:38px;background:#20262b;display:flex;align-items:center;gap:14px;padding:0 14px;font-weight:900;font-size:21px;border-bottom:2px solid #000;white-space:nowrap}
+.legstrip .done{color:#3ddc84}.legstrip .now{background:#ffc21c;color:#111;padding:2px 12px}.legstrip .todo{color:#cfd6da}
+.scene{position:relative;height:468px;overflow:hidden}
+.scene svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.choice{position:absolute;top:14px;background:rgba(10,14,16,.88);border:3px solid #3ddc84;border-radius:12px;padding:7px 16px 8px 62px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.choice .n{position:absolute;left:10px;top:9px;width:40px;height:40px;border-radius:50%;background:#ffc21c;color:#111;font-size:28px;display:flex;align-items:center;justify-content:center;border:2px solid #111}
+.choice b{font-size:27px;letter-spacing:.3px}.choice span{display:block;font-size:21px;color:#ffd75e}
+.choice.c2{left:318px}.choice.c1{left:742px;border-color:#ff8a3c}
+.fuelend{position:absolute;left:270px;top:188px;font-weight:900;font-size:27px;color:#fff;background:rgba(8,12,14,.9);border:3px solid #ffc21c;border-radius:10px;padding:3px 14px;box-shadow:0 4px 14px rgba(0,0,0,.5);z-index:5}.fuelend::after{content:'';position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);border:8px solid transparent;border-top:11px solid #ffc21c}.leaders{position:absolute;inset:0;pointer-events:none;z-index:4}
+.stormbar{position:absolute;left:14px;bottom:12px;background:rgba(8,12,14,.92);border:3px solid #ffc21c;border-radius:14px;padding:8px 74px 8px 76px;box-shadow:0 5px 16px rgba(0,0,0,.55)}
+.stormbar b{font-size:30px;color:#ffd75e;letter-spacing:.4px}.stormbar span{display:block;font-size:20px;font-weight:800}
+.stormbar .face{position:absolute;left:12px;top:10px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#ffd9b0 0 34%,#7a4a2b 35% 48%,#2e6f8e 49%);border:3px solid #9fd8e8}
+.stormbar .cd{position:absolute;right:12px;top:8px;width:52px;height:52px;border-radius:50%;border:4px solid #ffc21c;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900}
+.dmg{position:absolute;right:14px;bottom:14px;display:flex;gap:8px}
+.dmg i{font-style:normal;font-weight:900;font-size:20px;padding:5px 14px;border-radius:7px;background:#2fae5f;border:2px solid #0c2a18}
+.dmg i.bad{background:#e23b2e;border-color:#4a0d08}
+.panel{position:absolute;left:0;right:0;bottom:30px;height:182px;background:linear-gradient(#394047,#22282d);border-top:4px solid #0b0e10;display:flex;align-items:center;justify-content:space-between;padding:8px 18px}
+.counts{position:absolute;left:0;right:0;bottom:0;height:30px;background:#14181b;color:#ffc21c;font-weight:900;font-size:21px;display:flex;align-items:center;justify-content:center;letter-spacing:.4px}
+.gauge{width:150px;height:158px;position:relative;flex:none}
 .gauge svg{width:100%;height:100%}
-.throttle{width:104px;padding:5px 10px;text-align:center}
-.throttle b{font-size:12px;letter-spacing:.12em;color:#ffe9bd}
-.throttle .slots{display:flex;justify-content:center;gap:22px;margin:5px 0 2px}
-.throttle .slot{width:9px;height:58px;background:#262a42;border:1.5px solid #6a5a34;border-radius:5px;position:relative}
-.throttle .slot i{position:absolute;left:50%;transform:translate(-50%,50%);width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb0a0,#c22e1f 70%);border:2px solid #5a0f08}
-.throttle .pct{font-size:19px;font-weight:900}
-.keys{position:absolute;left:0;right:0;bottom:0;height:24px;z-index:21;background:#0a0c16;display:flex;align-items:center;justify-content:center;gap:16px;font-size:11.5px;font-weight:800;letter-spacing:.06em;color:#cdd6ff}
-.keys b{background:#fff3d6;color:#241a10;border-radius:3px;padding:0 6px;margin-right:4px}
-/* scene */
-.scene{position:absolute;inset:0;z-index:1}
-.scene svg{width:100%;height:100%;display:block}
-/* cockpit */
-.cockpitScene{position:absolute;left:0;right:0;top:64px;height:392px;z-index:1;overflow:hidden}
-.cockpitScene svg{width:100%;height:100%;display:block}
-.big3{position:absolute;top:150px;left:50%;transform:translateX(-50%);z-index:18;display:flex;gap:0;background:rgba(13,15,28,.92);border:2px solid #c98a2d;border-radius:9px;overflow:hidden}
-.big3 div{padding:5px 26px 7px;text-align:center;border-left:1px solid #3a3f5c}
-.big3 div:first-child{border-left:0}
-.big3 small{font-size:12px;letter-spacing:.16em;color:#ffe9bd;font-weight:900}
-.big3 b{display:block;font-size:44px;line-height:1.05}
-.big3 b i{font-style:normal;font-size:17px;color:#ffd98a}
-.approach{position:absolute;top:238px;left:50%;transform:translateX(-50%);z-index:16;text-align:center}
-.approach .t{font-size:58px;color:#ffb02e;text-shadow:3px 3px 0 #4a1c02,0 0 34px rgba(255,150,20,.6);line-height:1}
-.approach .s{font-size:17px;font-weight:900;letter-spacing:.08em;text-shadow:1px 1px 0 #000}
-.approach .warn{color:#ff5a45;font-weight:900;font-size:16px;letter-spacing:.06em;margin-top:26px;text-shadow:1px 1px 0 #000}
-.checklist{position:absolute;right:16px;top:340px;z-index:18;width:224px;padding:9px 13px;transform:rotate(-1.2deg)}
-.checklist h5{color:#c22e1f;font-size:16px;letter-spacing:.05em}
-.checklist li{list-style:none;font-size:14px;font-weight:800;color:#2c7a3a;line-height:1.32}
-.instr.big{height:344px;bottom:0;padding:12px 16px}
-.instr.big .gauge{width:136px;height:136px}
-.instr.big .grow{justify-content:center;gap:14px}
-.instr.big .throttle{width:150px}.instr.big .throttle .slot{height:168px}
-.gaugeGrid{display:grid;grid-template-columns:repeat(2,92px);gap:7px}
-.gaugeGrid .gauge{width:92px;height:92px}
-/* turnaround + win shared */
-.bigtitle{position:absolute;top:8px;left:0;right:0;text-align:center;z-index:10}
-.bigtitle .t{font-size:76px;line-height:1;color:#ffb02e;text-shadow:4px 4px 0 #4a1c02,0 0 40px rgba(255,150,20,.45)}
-.ribbon{display:inline-block;margin-top:2px;background:linear-gradient(180deg,#ff5a45,#c22e1f);color:#fff;font-weight:900;font-size:27px;letter-spacing:.06em;padding:3px 44px;clip-path:polygon(0 0,100% 0,96% 100%,4% 100%);box-shadow:0 6px 16px rgba(0,0,0,.4)}
-.subtitle{display:inline-block;margin-top:5px;background:#10121f;color:#ffe9bd;font-weight:900;letter-spacing:.07em;font-size:16px;padding:4px 26px;border-radius:4px;border:1.5px solid #c98a2d}
-.board{position:absolute;left:16px;top:188px;width:300px;z-index:12;padding:13px 16px}
-.board h4{display:flex;justify-content:space-between;font-size:19px;letter-spacing:.04em}
-.board li{list-style:none;padding:3px 0;border-bottom:1px dotted #c9ab6a;font-weight:800;font-size:15.5px;color:#3a2c18;position:relative}
-.board li small{display:block;font-weight:700;color:#8a6a30;font-size:12.5px;margin-left:26px}
-.board li .ic{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;border:2px solid #2a6a7a;color:#2a6a7a;font-size:11px;margin-right:6px;vertical-align:-4px}
-.board li .grade{position:absolute;right:2px;top:6px;border:2.5px solid #c22e1f;color:#c22e1f;font-weight:900;padding:0 6px;border-radius:4px;transform:rotate(-6deg);font-size:15px}
-.board li.next{background:#ffe9a8;border-radius:5px;padding-left:6px}
-.board li.next .nx{position:absolute;right:8px;top:12px;color:#c22e1f;font-weight:900;font-size:13px}
-.board li.lock{opacity:.45}
-.mech{position:absolute;left:16px;bottom:26px;width:300px;z-index:12;padding:9px 12px 9px 92px;min-height:96px}
-.mech .face{position:absolute;left:10px;top:10px;width:74px;height:84px;border-radius:9px;background:radial-gradient(circle at 50% 30%,#ffd9a8 0 30%,#f2b64c 31% 58%,#2a7a8c 59%);border:2px solid #c98a2d;display:grid;place-items:center;font-size:36px}
-.mech .who{position:absolute;top:-11px;left:96px;background:#e8b64c;color:#241a10;font-weight:900;font-size:11.5px;letter-spacing:.08em;padding:1px 10px;border-radius:3px;border:1.5px solid #8a5c14;white-space:nowrap}
-.mech p{font-size:15.5px;font-weight:700;line-height:1.35;color:#2c2010}
-.ramp{position:absolute;left:332px;top:188px;width:560px;height:244px;z-index:8;border-radius:10px;overflow:hidden;border:2px solid rgba(255,220,150,.5);box-shadow:0 10px 26px rgba(0,0,0,.4)}
-.ramp svg{width:100%;height:100%;display:block}
-.ramp .rtag{position:absolute;top:8px;font-size:12px;font-weight:900;letter-spacing:.05em;background:rgba(13,15,28,.85);border:1.5px solid #c98a2d;border-radius:5px;padding:2px 10px}
-.cards3{position:absolute;left:332px;bottom:34px;width:560px;z-index:12;display:flex;gap:14px}
-.pick{flex:1;padding:12px 14px 10px;text-align:left;position:relative}
-.pick:before{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%);width:52px;height:16px;border-radius:5px;background:linear-gradient(180deg,#e8b64c,#a86f14);border:1.5px solid #6a4408}
-.pick h3{font-size:33px;line-height:1;color:#241a10}
-.pick .take{display:flex;align-items:center;gap:9px;margin:7px 0}
-.pick .ic2{width:42px;height:42px;border-radius:50%;background:#14586a;color:#fff;display:grid;place-items:center;font-size:21px;flex:none}
-.pick .take b{background:#241a10;color:#ffd98a;border-radius:4px;padding:1px 8px}
-.pick .take span{font-weight:900;letter-spacing:.06em;font-size:13px}
-.pick .big{font-size:19px;font-weight:900}
-.pick p{font-size:14px;font-weight:700;color:#5a4426;line-height:1.3;min-height:34px}
-.pick .cost{margin-top:8px;background:#10121f;color:#fff;border-radius:6px;padding:5px 12px;display:flex;align-items:baseline;gap:8px}
-.pick .cost b{font-size:24px;color:#ffb02e;white-space:nowrap}.pick .cost span{font-size:11px;letter-spacing:.1em;color:#ffe9bd;font-weight:900}
-.pick .rare{position:absolute;right:10px;bottom:82px;border:2.5px solid #2a7a4a;color:#2a7a4a;font-weight:900;padding:0 8px;border-radius:4px;transform:rotate(-7deg);font-size:13px;letter-spacing:.08em}
-.air2{position:absolute;right:16px;top:188px;width:300px;z-index:12;padding:13px 16px}
-.air2 h4{display:flex;justify-content:space-between;font-size:19px}
-.air2 .planeTop{text-align:center;margin:2px 0}
-.air2 .dmg{color:#3a2c18}.air2 .dmg small{color:#8a6a30}
-.save{position:absolute;right:16px;bottom:34px;z-index:12;background:#10121f;border:1.5px solid #c98a2d;border-radius:6px;padding:5px 14px;font-weight:900;font-size:13.5px;letter-spacing:.04em}
-/* win recorder */
-.winWrap{position:absolute;inset:0;background:linear-gradient(180deg,#2a2a72 0,#7a4a8c 26%,#e8875a 46%,#2a9e8f 47%,#1d7a72 100%)}
-.rec{position:absolute;top:146px;width:596px;height:518px;z-index:12;padding:14px 20px}
-.rec:before{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%);width:56px;height:17px;border-radius:5px;background:linear-gradient(180deg,#e8b64c,#a86f14);border:1.5px solid #6a4408}
-.rec .holes{position:absolute;left:7px;top:26px;bottom:26px;width:8px;background-image:radial-gradient(circle,#b89a5e 3px,transparent 3.5px);background-size:8px 34px}
-.recL{left:26px}.recR{right:26px}
-.rec h5{font-size:15px;letter-spacing:.1em;color:#241a10}
-.rec h3{font-size:37px;line-height:1.05;color:#c22e1f}
-.graph{margin-top:6px;}.graph svg{display:block;width:100%;height:202px}background:#fffdf4;border:1.5px solid #d8c690;border-radius:5px}
-.touch{margin-top:7px}
-.touch h6{font-size:13px;letter-spacing:.1em}
-.touch .strip{height:44px;border-radius:5px;background:linear-gradient(90deg,#14586a 0 58%,#8a6a30 58% 78%,#2a7a4a 78%);position:relative;margin-top:4px;border:2px solid #6a5a34}
-.touch .strip:before{content:"";position:absolute;left:4%;right:8%;top:50%;border-top:3px dashed #fff3d6}
-.touch .strip i{position:absolute;left:66%;top:50%;width:15px;height:15px;background:#ff5a45;border:2.5px solid #fff3d6;transform:translate(-50%,-50%) rotate(45deg)}
-.touch .stamp{position:absolute;right:16px;top:6px;border:3px solid #2a7a4a;color:#2a7a4a;font-weight:900;font-size:19px;padding:0 12px;border-radius:5px;transform:rotate(-6deg);background:rgba(255,246,220,.85);letter-spacing:.06em}
-.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:9px}
-.statgrid div{background:#10121f;border:1.5px solid #c98a2d;border-radius:6px;padding:6px 10px}
-.statgrid small{font-size:11px;letter-spacing:.1em;color:#ffe9bd;font-weight:900}
-.statgrid b{display:block;font-size:23px;line-height:1.15;color:#ffb02e}
-.gradeS{position:absolute;left:16px;top:12px;width:92px;height:92px;border:5px solid #c22e1f;border-radius:14px;display:grid;place-items:center;font-size:64px;color:#c22e1f;transform:rotate(-5deg);background:rgba(255,253,244,.6)}
-.finalScore{margin-left:132px}
-.finalScore small{font-size:14px;letter-spacing:.14em;font-weight:900}
-.finalScore b{display:block;font-size:56px;line-height:1;color:#241a10}
-.newbest{position:absolute;right:18px;top:22px;border:3.5px solid #c22e1f;color:#c22e1f;font-weight:900;font-size:24px;padding:2px 14px;border-radius:6px;transform:rotate(5deg);letter-spacing:.04em}
-.bars{display:flex;align-items:flex-end;gap:7px;height:74px;margin-top:6px}
-.bars div{flex:1;background:linear-gradient(180deg,#ffd34d,#f28c13);border:1.5px solid #a86f14;border-radius:3px 3px 0 0;position:relative}
-.bars div.last{background:linear-gradient(180deg,#ff7a5c,#c22e1f)}
-.bars span{position:absolute;left:50%;transform:translateX(-50%);bottom:-19px;font-size:11.5px;font-weight:900;color:#5a4426}
-.feats{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
-.feats i{width:31px;height:31px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#ffe9a8,#e8a83c);border:2px solid #a86f14;display:grid;place-items:center;font-style:normal;font-size:16px;color:#5a3405}
-.feats i.off{opacity:.32;filter:grayscale(.7)}
-.incident{margin-top:8px;font-size:13px;font-weight:900;color:#c22e1f;letter-spacing:.02em}
-.winBtns{position:absolute;bottom:26px;left:0;right:0;z-index:12;display:flex;justify-content:center;gap:26px;align-items:center}
-.winBtns button{background:#10121f;color:#ffb02e;border:2px solid #c98a2d;border-radius:8px;font-weight:900;font-size:17px;letter-spacing:.06em;padding:11px 30px;display:flex;gap:34px;align-items:center}
-.winBtns button b{background:#fff3d6;color:#241a10;border-radius:4px;padding:0 9px;font-size:14px}
-.winBtns span{font-weight:900;color:#dff5ee;font-size:13px;letter-spacing:.06em;text-shadow:1px 1px 0 rgba(0,0,0,.4)}
+.thr{width:330px;height:150px;background:#151a1e;border:2px solid #4a545c;border-radius:10px;padding:10px 14px;font-weight:900}
+.thr h4{font-size:19px;letter-spacing:.5px}.thr h4 span{float:right;color:#cfd6da}
+.thr .row{display:flex;justify-content:space-between;font-size:24px;padding:3px 8px;border-radius:5px}
+.thr .row.hl{background:#ffc21c;color:#111}.thr .row em{font-style:normal;color:#3ddc84}.thr .row.hl em{color:#111}
+.thr .row .short{color:#ff8a3c}
+.map{width:150px;height:150px;border-radius:50%;border:5px solid #6b767f;overflow:hidden;flex:none;background:#2456a6;position:relative}
+.radio{position:absolute;left:150px;bottom:16px;background:rgba(8,12,14,.92);border-radius:12px;padding:12px 26px 12px 92px;font-weight:900;font-size:33px;letter-spacing:.3px;box-shadow:0 5px 16px rgba(0,0,0,.5)}
+.radio .face{position:absolute;left:14px;top:8px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#ffd9b0 0 34%,#333 35% 46%,#b03a2e 47%);border:4px solid #9fd8e8}
+.hudbox{position:absolute;background:rgba(8,12,14,.88);border-radius:10px;padding:10px 18px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.chips{position:absolute;right:14px;bottom:196px;display:flex;gap:8px}
+.chips i{font-style:normal;font-weight:900;font-size:20px;padding:5px 16px;border-radius:7px;background:#2fae5f;border:2px solid #0c2a18}
+.chips i.wind{position:absolute;left:-1130px}
+canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vintage{position:absolute;inset:0;pointer-events:none;z-index:50;mix-blend-mode:multiply;opacity:.16;background:radial-gradient(ellipse at center,transparent 55%,rgba(90,55,10,.55) 100%)}
+.kindrow{display:flex;gap:14px;margin-top:14px}
+.kindcard{flex:1;background:#394047;border:3px solid transparent;border-radius:10px;padding:11px 16px 11px;font-family:'Noto Sans Condensed','Arial Narrow',sans-serif}
+.kindcard.sel{border-color:#ffc21c}.kindcard.gold{flex:1.2;background:#5a4a10;color:#ffd75e}
+.kindcard .khead{display:flex;align-items:center;gap:9px;font-weight:900;font-size:28px;line-height:1;letter-spacing:.6px;white-space:nowrap}
+.kindcard .khead svg{width:27px;height:27px;flex:none}
+.kindcard .kcheck{margin-left:auto;width:24px;height:24px;border-radius:50%;background:#3ddc84;color:#0c2a18;font-size:18px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}
+.kindcard .kval{display:block;margin-top:7px;color:#ffd75e;font-weight:900;font-size:27px;line-height:1;letter-spacing:.4px}
+.kindcard.gold .kval{margin-top:0;font-size:30px}.kindcard.gold .ksub{display:block;margin-top:7px;font-weight:900;font-size:23px;line-height:1;letter-spacing:.6px}
+</style></head><body><div id="stage">
 
-/* v3 measured vs ref 1024x640 x1.25 */
-.topbar{height:78px}.logo .t{font-size:36px}.logo .s{font-size:12px}
-.clock{font-size:58px}.stat b{font-size:30px}
-.phasebar{top:84px;width:600px;padding:6px 12px}
-.side{top:112px;width:224px}
-.goals li{padding:2px 0;font-size:16px}.chart{height:104px}
-.airframe{background:linear-gradient(180deg,#fff6dc,#f7e7bd);color:#241a10;border:2px solid #d8b96a}
-.airframe h4{color:#241a10}.airframe h4 b{color:#241a10}
-.airframe .dmg small{color:#7a5c28}
-.decision{background:linear-gradient(180deg,#1a1d2e,#10121f);color:#fff;border-color:#c98a2d}
-.decision p{color:#cdd6ff}.decision .opt b{background:#fff3d6;color:#241a10}.decision .opt small{color:#ffd98a}
-.radio{bottom:172px;width:565px}
-.tape{top:205px}.tape .rail{height:238px}.tape .val{font-size:42px}
-#tapeSpd{left:234px}#tapeAlt{right:234px}
-.heading{top:150px}
-.bigpay{font-size:54px}
-.instr{height:152px;bottom:24px;padding:7px 10px}
-.gauge{width:94px;height:94px}.grow{gap:3px;justify-content:center}
-.throttle{width:118px}.throttle .slot{height:72px}
-.cockpitScene{top:78px;height:452px}
-.big3{top:166px}.big3 b{font-size:50px}
-.approach{top:286px}.approach .t{font-size:76px}
-.checklist{top:402px;width:230px}
-.instr.big{height:272px;padding:10px 14px}
-.instr.big .gauge{width:152px;height:152px}
-.instr.big .grow{gap:6px}
-.gaugeGrid{grid-template-columns:repeat(2,104px);gap:6px}
-.gaugeGrid .gauge{width:104px;height:104px}
-.instr.big .throttle{width:132px}.instr.big .throttle .slot{height:150px}
-.bigtitle .t{font-size:90px}
-.board{top:172px;width:310px;padding:12px 15px}
-.board li{padding:2.6px 0}
-.mech{width:310px;bottom:36px}
-.ramp{left:336px;top:170px;width:606px;height:296px}
-.cards3{left:336px;width:606px;bottom:38px;gap:12px}
-.pick{min-height:292px;padding:13px 15px 11px}
-.pick h3{font-size:38px}.pick .big{font-size:21px}.pick p{font-size:15px;min-height:44px}
-.pick .cost b{font-size:29px}
-.air2{top:172px;width:240px}
-.save{bottom:40px}
-.rec{top:140px;height:556px;width:602px}
-.graph svg{height:226px}
-.winBtns{bottom:20px}
-
-/* v3 fix1 */
-.throttle .slot{height:54px}
-.approach .t{font-size:64px;white-space:nowrap}
-.instr.big .gauge{width:138px;height:138px}
-.gaugeGrid{grid-template-columns:repeat(2,88px)}
-.gaugeGrid .gauge{width:88px;height:88px}
-.instr.big .throttle{width:118px}.instr.big .throttle .slot{height:132px}
-.checklist{top:404px}
-#s4 .bigtitle .t{font-size:84px}
-.rec{top:152px;height:544px}
-.pick .rare{bottom:118px}
-
-/* v4 overlap audit fixes */
-/* topbar: clock never overlapped by walltrack caption */
-.landfall{gap:10px}.walltrack{margin-right:8px;min-width:0}
-.walltrack small{font-size:10px;letter-spacing:.01em}
-.clock{flex:none}
-/* cover tapes clear of side panels (93 / 311 value boxes fully visible) */
-#tapeSpd{left:250px}#tapeAlt{right:258px}
-/* cover airframe panel ends above instrument panel */
-.airframe svg{height:58px}.airframe .dmg{font-size:14.5px}
-.airframe .decision{padding:7px 10px;margin-top:7px}
-/* cockpit: decision and checklist stacked with a gap, checklist above instruments */
-#s2 .side.panel{top:246px!important}
-.checklist{top:418px;padding:8px 13px}
-.checklist li{font-size:13px;line-height:1.28}
-/* cockpit small gauges really 88px (was 138px rule winning -> mutual overlap + protruding above panel) */
-#s2 .gaugeGrid .gauge{width:88px;height:88px}
-#s1 .gaugeGrid .gauge{width:46px;height:46px}
-/* approach subtitle/warning on pills so ring lines don't cross the text */
-.approach .s{display:inline-block;background:rgba(13,15,28,.82);padding:2px 16px;border-radius:5px}
-.approach .warn{display:inline-block;background:rgba(13,15,28,.88);border:1.5px solid #ff5a45;border-radius:5px;padding:2px 16px;margin-top:20px}
-/* turnaround: title strip clear of board/ramp/airframe; ramp clear of cards */
-.board{top:184px}.board li{padding:2.2px 0;font-size:15px}
-.ramp{top:184px;height:276px}
-.ramp .rtag{top:6px}
-.air2{top:184px}
-.mech{bottom:30px}
-.pick .rare{bottom:78px;right:12px}
-/* win: panels/clips clear of subtitle, grade S clear of stat grid and binder holes */
-.rec{top:158px;height:538px}
-.gradeS{left:22px;top:10px;width:84px;height:84px;font-size:58px}
-#s4 .recR .statgrid{margin-top:18px}
-.touch .stamp{right:10px;top:8px;font-size:17px}
-
-/* v4 iter2 */
-.clock{font-size:52px}.landfall .lab{font-size:11px}
-.walltrack small{font-size:9.5px}
-.pick .rare{bottom:98px;right:14px}
-.mech{bottom:28px}
-.board li{padding:1.8px 0}
-
-/* v4 iter3 topbar caption fully inside panel, clear of clock and track line */
-.walltrack{height:38px;border-bottom:0;background:repeating-linear-gradient(90deg,#8a93b8 0 4px,transparent 4px 9px) left 0 top 9px/100% 2px no-repeat}
-.walltrack:before{top:1px}.walltrack:after{top:0}
-.walltrack small{top:17px;font-size:9.5px;line-height:1.15}
-
-/* v4 iter4 */
-#s2 .clock{font-size:48px}
-.walltrack:before{top:-2px}
-
-#s1 .walltrack:before{left:60%}#s2 .walltrack:before{left:20%}
-
-/* ===== v5 P0 size + OUTLINE readability ===== */
-/* outline: display type gets dark stroke + layered shadow so it reads over any scene */
-.logo .t,.bigtitle .t,.approach .t,.bigpay{-webkit-text-stroke:2px #3a1802;text-shadow:3px 3px 0 #3a1802,-1px -1px 0 #3a1802,1px -1px 0 #3a1802,-1px 1px 0 #3a1802,0 0 26px rgba(255,150,20,.55)}
-.goals h3,.pick h3,.rec h3{-webkit-text-stroke:1px #241a10}
-.clock,.stat b,.tape .val,.heading .val,.big3 b{text-shadow:2px 2px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
-.tape .lab,.tape .sub,.heading .lab,.heading .tape2,.tag{text-shadow:1.5px 1.5px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
-/* outline: panels/tags get dark, thicker borders — edges separate from scene */
-.paper{border:2.5px solid #7a4a08;box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 0 0 1.5px rgba(255,253,244,.7)}
-.panel{border:2.5px solid #e8a83c;box-shadow:0 6px 18px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(0,0,0,.6)}
-.tag{border:2.5px solid #ffb02e;background:rgba(10,12,24,.94)}
-.radio .who,.mech .who{border:2px solid #5a3405}
-.goals li .box{border:2.5px solid #5a3a08}
-.statgrid div,.decision,.checklist{border-width:2.5px}
-/* P0 smaller: tapes narrow, sun handled in scene */
-.tape{width:46px}
-.tape .rail{background:linear-gradient(180deg,rgba(10,12,24,.62),rgba(10,12,24,.34));border-left:2.5px solid #ffd98a;border-right:1px solid rgba(255,220,150,.45)}
-.tape .val{padding:1px 10px;border-width:3px}
-#tapeSpd{left:252px}#tapeAlt{right:260px}
-/* P0 bigger: ladder twist meter, hot chip dominates */
-.phasebar{width:648px}
-.ladder div{padding:3px 9px}
-.ladder div.hot{padding:6px 16px;font-size:15px;border:2.5px solid #fff3d6;box-shadow:0 0 24px rgba(255,170,30,.95)}
-.ladder div.hot b{font-size:19px}
-/* cockpit: title slightly smaller so ring reads as object, outline kept */
-.approach .t{font-size:58px}
-
-/* ===== v6 art + outline kerasa + font + vintage paper ===== */
-/* vintage paper: warm sepia wash on whole frame, hierarchy kept */
-.screen{filter:sepia(.16) saturate(1.07) contrast(1.04)}
-/* deckle vignette + age stains + foxing blooms (behind grain) */
-#stage:before{z-index:58;box-shadow:inset 0 0 0 3px rgba(58,32,8,.85),inset 0 0 46px rgba(74,40,8,.75),inset 0 0 150px rgba(40,20,2,.6);
- background:
-  radial-gradient(ellipse 340px 200px at 4% 0%,rgba(150,95,30,.30),transparent 70%),
-  radial-gradient(ellipse 300px 220px at 100% 6%,rgba(150,95,30,.26),transparent 70%),
-  radial-gradient(ellipse 380px 200px at 98% 100%,rgba(130,80,25,.30),transparent 70%),
-  radial-gradient(ellipse 300px 180px at 0% 98%,rgba(130,80,25,.24),transparent 70%),
-  radial-gradient(circle 26px at 12% 88%,rgba(140,90,35,.20),transparent 70%),
-  radial-gradient(circle 18px at 88% 14%,rgba(140,90,35,.18),transparent 70%),
-  radial-gradient(circle 14px at 64% 96%,rgba(140,90,35,.16),transparent 70%)}
-/* paper fibre + laid lines + halftone print dots + grain, one overlay */
-#stage:after{opacity:.38;mix-blend-mode:multiply;
- background-image:
-  radial-gradient(rgba(90,55,15,.10) 1px,transparent 1.4px),
-  repeating-linear-gradient(0deg,rgba(120,80,30,.05) 0 1px,transparent 1px 5px),
-  repeating-linear-gradient(90deg,rgba(120,80,30,.04) 0 1px,transparent 1px 7px),
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
- background-size:7px 7px,100% 100%,100% 100%,140px 140px}
-/* paper panels: fibre tooth + strong dark outline */
-.paper{border:3px solid #4a2c08;background:
- repeating-linear-gradient(0deg,rgba(140,95,40,.055) 0 1px,transparent 1px 5px),
- repeating-linear-gradient(90deg,rgba(140,95,40,.04) 0 1px,transparent 1px 7px),
- linear-gradient(180deg,#fff6dc,#f3dfae);
- box-shadow:0 10px 24px rgba(30,15,0,.5),inset 0 0 0 2px rgba(255,253,244,.75),inset 0 0 34px rgba(160,105,35,.28)}
-.panel{border:3px solid #2a1500;box-shadow:0 8px 22px rgba(0,0,0,.6),inset 0 0 0 2px #e8a83c,inset 0 0 26px rgba(0,0,0,.55)}
-.tag{border:3px solid #2a1500;box-shadow:inset 0 0 0 1.5px #ffb02e,0 5px 14px rgba(0,0,0,.5)}
-.decision,.checklist,.statgrid div,.tape .val,.heading .val{border:3px solid #2a1500!important;box-shadow:inset 0 0 0 1.5px rgba(255,176,46,.8)}
-/* outline kerasa: display type thick dark stroke + hard offset shadow */
-.logo .t,.bigtitle .t,.approach .t,.bigpay{-webkit-text-stroke:3px #2a1200;
- text-shadow:4px 4px 0 #2a1200,-2px -2px 0 #2a1200,2px -2px 0 #2a1200,-2px 2px 0 #2a1200,0 0 30px rgba(255,150,20,.6)}
-.goals h3,.pick h3,.rec h3{-webkit-text-stroke:1.6px #1c1005;text-shadow:2px 2px 0 rgba(90,50,10,.35)}
-.clock,.stat b,.tape .val,.heading .val,.big3 b{-webkit-text-stroke:1.5px #000;
- text-shadow:3px 3px 0 #000,-1.5px -1.5px 0 #000,1.5px -1.5px 0 #000,-1.5px 1.5px 0 #000,0 0 18px rgba(255,150,20,.35)}
-/* twist meter: ladder progression reads left->right, hot chip dominates */
-.ladder div{border:2.5px solid #2a1500;box-shadow:inset 0 0 0 1px rgba(255,220,150,.35)}
-.ladder div.hot{transform:scale(1.12);border:3px solid #2a1200;box-shadow:0 0 0 2px #fff3d6,0 0 34px rgba(255,170,30,1)}
-/* cockpit: title up a touch, ring object stays visible below it */
-.approach{top:252px}.approach .t{font-size:54px}
-.logo .t{color:#ffd34d;-webkit-text-stroke:1.5px #2a1200;text-shadow:2.5px 2.5px 0 #2a1200,0 0 20px rgba(255,170,30,.65)}
-/* win: feats + labels bigger, readable */
-.feats i{width:36px;height:36px;font-size:19px;border:2.5px solid #6a4208;box-shadow:0 3px 8px rgba(60,35,0,.4)}
-.feats i.off{opacity:.45}
-/* turnaround cards: outline + tooth */
-.pick{border:3px solid #4a2c08}
-
-/* v7: cover gauges spread across full column width (was centred, gap 3px, dead space left/right) */
-#s1 .grow{justify-content:space-between;padding:0 4px}
-#s1 .gauge{width:102px;height:102px}
-#s1 .gaugeGrid{grid-template-columns:repeat(2,49px)!important;gap:4px}
-#s1 .gaugeGrid .gauge{width:49px!important;height:49px!important}
-</style></head><body>
-<div id="stage">
-<!-- reusable seaplane -->
-<svg width="0" height="0" style="position:absolute"><defs>
-<symbol id="plane" viewBox="0 0 560 280">
- <ellipse cx="280" cy="252" rx="215" ry="17" fill="rgba(10,20,40,.28)"/>
- <path d="M70 168 Q60 128 118 112 L330 84 Q452 72 512 104 Q540 120 522 142 Q500 168 420 176 L150 190 Q84 192 70 168Z" fill="#fff3d6" stroke="#7a4a18" stroke-width="4"/>
- <path d="M78 158 Q240 138 520 126 L522 142 Q500 168 420 176 L150 190 Q92 190 78 158Z" fill="#d83a26"/>
- <path d="M120 112 L96 44 Q92 26 116 30 L168 40 L196 96Z" fill="#f28c13" stroke="#7a4a18" stroke-width="4"/>
- <path d="M104 52 L150 60 L138 92 L112 88Z" fill="#fff3d6"/>
- <path d="M250 92 L430 30 Q462 20 466 40 Q468 58 430 70 L292 112Z" fill="#ffb02e" stroke="#7a4a18" stroke-width="4"/>
- <path d="M262 100 L420 48 L428 62 L300 110Z" fill="#d83a26"/>
- <g fill="#173a4a" stroke="#7a4a18" stroke-width="3">
-  <rect x="330" y="96" width="34" height="26" rx="8"/><rect x="374" y="93" width="34" height="26" rx="8"/>
-  <rect x="418" y="92" width="36" height="27" rx="9"/><rect x="462" y="96" width="30" height="24" rx="9"/></g>
- <circle cx="436" cy="105" r="8" fill="#ffd9a8"/>
- <text x="205" y="152" font-family="Noto Sans Black" font-weight="900" font-size="30" fill="#7a2405">04</text>
- <text x="248" y="150" font-family="Noto Sans Black" font-weight="900" font-size="19" letter-spacing="2" fill="#fff3d6">KESTREL</text>
- <circle cx="196" cy="140" r="13" fill="#ffb02e" stroke="#7a4a18" stroke-width="3"/><text x="196" y="147" text-anchor="middle" font-size="15">🏮</text>
- <path d="M210 186 L196 224 M392 180 L404 220" stroke="#5a3a14" stroke-width="7" stroke-linecap="round"/>
- <path d="M118 232 Q118 216 150 214 L330 208 Q372 208 366 224 Q360 240 318 242 L156 246 Q118 246 118 232Z" fill="#f2e3bc" stroke="#7a4a18" stroke-width="4"/>
- <path d="M124 230 L362 220 L360 232 L130 240Z" fill="#d83a26"/>
- <ellipse cx="528" cy="124" rx="13" ry="62" fill="rgba(255,243,214,.4)" stroke="rgba(122,74,24,.55)" stroke-width="3"/>
- <circle cx="524" cy="124" r="11" fill="#5a3a14"/>
-</symbol>
-<symbol id="planeRear" viewBox="0 0 520 260">
- <ellipse cx="260" cy="238" rx="150" ry="13" fill="rgba(8,30,40,.35)"/>
- <path d="M40 96 L238 118 L282 118 L480 78 Q498 76 494 92 Q490 106 462 110 L282 134 L238 134 L58 118 Q38 112 40 96Z" fill="#fff3d6" stroke="#7a4a18" stroke-width="4"/>
- <path d="M40 96 L120 106 L118 122 L58 118 Q38 112 40 96Z M400 92 L480 78 Q498 76 494 92 Q490 106 462 110 L398 118Z" fill="#d83a26"/>
- <g><ellipse cx="168" cy="122" rx="17" ry="42" fill="rgba(255,243,214,.35)" stroke="rgba(122,74,24,.5)" stroke-width="3"/>
- <ellipse cx="352" cy="112" rx="17" ry="42" fill="rgba(255,243,214,.35)" stroke="rgba(122,74,24,.5)" stroke-width="3"/>
- <rect x="150" y="104" width="36" height="30" rx="10" fill="#8a2a18" stroke="#5a1408" stroke-width="3"/>
- <rect x="334" y="94" width="36" height="30" rx="10" fill="#8a2a18" stroke="#5a1408" stroke-width="3"/>
- <circle cx="168" cy="122" r="8" fill="#3a1c08"/><circle cx="352" cy="112" r="8" fill="#3a1c08"/></g>
- <path d="M222 84 Q260 66 298 84 L306 168 Q304 206 260 212 Q216 206 214 168Z" fill="#fff3d6" stroke="#7a4a18" stroke-width="4"/>
- <path d="M214 160 Q260 176 306 160 L304 182 Q260 198 216 182Z" fill="#d83a26"/><path d="M228 92 Q244 84 254 88 L252 196 Q236 192 230 168Z" fill="#ffffff" opacity=".45"/><path d="M60 104 L238 126 L238 134 L58 118Z M282 126 L470 90 L462 110 L282 134Z" fill="#e8d9ae" opacity=".8"/>
- <path d="M232 92 Q260 80 288 92 L290 116 Q260 106 230 116Z" fill="#173a4a"/>
- <path d="M246 70 L260 34 Q266 22 274 34 L278 72Z" fill="#f28c13" stroke="#7a4a18" stroke-width="3"/>
- <path d="M196 62 L246 74 L244 88 L200 80Z M324 62 L274 74 L276 88 L320 80Z" fill="#ffb02e" stroke="#7a4a18" stroke-width="3"/>
- <text x="260" y="152" text-anchor="middle" font-family="Noto Sans Black" font-weight="900" font-size="21" fill="#7a2405">04</text>
- <path d="M228 204 L214 232 M292 204 L306 232" stroke="#5a3a14" stroke-width="7" stroke-linecap="round"/>
- <path d="M150 240 Q150 226 182 224 L252 222 Q278 222 272 236 Q266 248 236 249 L182 250 Q150 250 150 240Z" fill="#f2e3bc" stroke="#7a4a18" stroke-width="3.5"/>
- <path d="M252 240 Q252 226 284 224 L354 222 Q380 222 374 236 Q368 248 338 249 L284 250 Q252 250 252 240Z" fill="#f2e3bc" stroke="#7a4a18" stroke-width="3.5"/>
-</symbol>
-<!-- v9: side-profile twin floatplane, correct anatomy: high wing on top, twin nacelles+props ahead of wing, tail fin+stabilizer, twin floats on struts -->
-<symbol id="planeChase" viewBox="0 0 640 340">
- <ellipse cx="330" cy="322" rx="240" ry="13" fill="rgba(8,30,40,.32)"/>
- <!-- far float (behind, higher, darker) -->
- <path d="M182 240 L492 232 Q534 232 542 244 Q534 258 490 260 L200 264 Q176 262 182 240Z" fill="#cbb287" stroke="#3a1802" stroke-width="4" stroke-linejoin="round"/>
- <!-- far engine nacelle + prop (peeking above/behind near nacelle) -->
- <g><ellipse cx="540" cy="140" rx="14" ry="54" fill="rgba(255,243,214,.35)" stroke="rgba(58,24,2,.6)" stroke-width="3"/>
- <path d="M428 126 Q428 112 452 110 L512 112 Q534 114 534 128 Q534 144 508 146 L452 148 Q428 146 428 126Z" fill="#a83a20" stroke="#3a1802" stroke-width="4"/>
- <circle cx="536" cy="140" r="8" fill="#2a1200"/></g>
- <!-- far wing tip sliver above fuselage -->
- <path d="M336 116 L292 66 Q288 54 304 54 L356 58 L420 108Z" fill="#e89a2a" stroke="#3a1802" stroke-width="4" stroke-linejoin="round"/>
- <path d="M292 66 L304 54 L330 56 L318 76Z" fill="#d83a26"/>
- <!-- horizontal stabilizer (profile, at tail base) -->
- <path d="M206 158 L96 182 Q78 186 84 198 Q90 208 116 206 L212 188Z" fill="#ffb02e" stroke="#3a1802" stroke-width="4.5" stroke-linejoin="round"/>
- <path d="M96 182 L126 176 L122 204 L116 206 Q90 208 84 198 Q78 186 96 182Z" fill="#d83a26"/>
- <!-- vertical fin + rudder -->
- <path d="M214 150 L150 58 Q142 40 164 42 L214 50 Q232 54 236 76 L244 146Z" fill="#f28c13" stroke="#3a1802" stroke-width="5" stroke-linejoin="round"/>
- <path d="M214 50 Q232 54 236 76 L244 146 L222 148 L216 78Z" fill="#d83a26"/>
- <path d="M168 62 L206 68 L212 132 L182 128Z" fill="#fff3d6"/>
- <text x="196" y="112" text-anchor="middle" font-family="Noto Sans Black" font-weight="900" font-size="26" fill="#7a2405">04</text>
- <!-- fuselage: tapered tail upsweep, blunt nose right -->
- <path d="M104 178 C150 152 240 136 360 130 L500 130 C560 132 602 152 606 178 C608 204 572 224 508 230 L300 234 C210 234 140 216 112 196 C100 188 96 184 104 178Z" fill="#fff3d6" stroke="#3a1802" stroke-width="5" stroke-linejoin="round"/>
- <path d="M112 202 C260 218 460 220 592 196 C596 212 566 226 508 230 L300 234 C214 234 146 218 112 202Z" fill="#d83a26"/>
- <path d="M150 164 C280 142 460 138 566 156 C440 150 280 156 176 176Z" fill="#ffffff" opacity=".55"/>
- <!-- high wing on TOP of fuselage: root fairing + chord slab -->
- <path d="M288 136 Q294 112 336 108 L458 108 Q494 110 496 124 Q494 138 462 140 L330 142 Q290 142 288 136Z" fill="#ffb02e" stroke="#3a1802" stroke-width="5" stroke-linejoin="round"/>
- <path d="M300 124 L488 122" stroke="#b86a08" stroke-width="4" opacity=".75"/>
- <path d="M452 104 L488 124 L458 140 L446 118Z" fill="#d83a26"/>
- <!-- near engine nacelle under wing, prop ahead of leading edge -->
- <g><ellipse cx="512" cy="168" rx="17" ry="64" fill="rgba(255,243,214,.42)" stroke="rgba(58,24,2,.7)" stroke-width="3.5"/>
- <path d="M372 158 Q372 140 400 138 L472 140 Q502 142 502 160 Q502 180 468 182 L402 184 Q372 182 372 158Z" fill="#8a2a18" stroke="#3a1802" stroke-width="4.5"/>
- <path d="M376 150 Q420 142 498 152 L498 162 Q430 154 376 160Z" fill="#c94a2a"/>
- <path d="M512 108 L506 168 L512 228 M486 138 L506 168 L534 196" stroke="#3a1802" stroke-width="7" stroke-linecap="round" opacity=".55"/><circle cx="508" cy="168" r="11" fill="#2a1200"/><circle cx="508" cy="168" r="4.5" fill="#ffd34d"/></g>
- <!-- cockpit + passenger windows -->
- <path d="M508 142 L552 144 Q578 152 586 172 L546 176 L510 170Z" fill="#173a4a" stroke="#3a1802" stroke-width="3.5" stroke-linejoin="round"/>
- <path d="M518 147 L546 148 L546 168 L520 166Z" fill="#9adbe8" opacity=".85"/>
- <g fill="#173a4a" stroke="#3a1802" stroke-width="2.5">
-  <rect x="252" y="156" width="26" height="24" rx="8"/><rect x="292" y="154" width="26" height="24" rx="8"/>
-  <rect x="330" y="152" width="24" height="24" rx="8"/></g>
- <path d="M224 150 h34 v66 h-34Z" fill="none" stroke="#8a6a30" stroke-width="3"/>
- <text x="146" y="198" font-family="Noto Sans Black" font-weight="900" font-size="19" letter-spacing="3" fill="#7a2405">KESTREL</text>
- <!-- float struts: front + rear + diagonals -->
- <g stroke="#3a1802" stroke-width="8" stroke-linecap="round">
-  <path d="M470 228 L492 278"/><path d="M318 232 L306 280"/><path d="M470 228 L392 282"/><path d="M318 232 L398 282"/></g>
- <g stroke="#8a5c14" stroke-width="3" stroke-linecap="round">
-  <path d="M470 228 L492 278"/><path d="M318 232 L306 280"/></g>
- <!-- near float: long pontoon, upturned bow right, step notch -->
- <path d="M138 288 Q140 272 176 270 L496 264 Q548 264 560 280 Q552 298 496 300 L188 304 Q140 304 138 288Z" fill="#f2e3bc" stroke="#3a1802" stroke-width="5" stroke-linejoin="round"/>
- <path d="M146 292 L552 282 L548 292 L164 300Z" fill="#d83a26"/>
- <path d="M392 300 l10-14 12 14Z" fill="#3a1802"/>
-</symbol>
-<symbol id="planeTop" viewBox="0 0 520 300">
- <ellipse cx="260" cy="272" rx="215" ry="18" fill="rgba(90,58,20,.28)"/>
- <!-- twin floats alongside fuselage, bows up (nose direction) -->
- <g fill="#f2e3bc" stroke="#3a1802" stroke-width="4">
-  <path d="M188 88 Q188 64 206 64 Q224 64 224 88 L224 240 Q224 258 206 258 Q188 258 188 240Z"/>
-  <path d="M296 88 Q296 64 314 64 Q332 64 332 88 L332 240 Q332 258 314 258 Q296 258 296 240Z"/></g>
- <path d="M188 212h36M296 212h36" stroke="#d83a26" stroke-width="6"/>
- <!-- float struts -->
- <g stroke="#3a1802" stroke-width="6" stroke-linecap="round"><path d="M224 140h72M224 206h72"/></g>
- <!-- main wing: span horizontal, tapered tips, red tips -->
- <path d="M260 112 L52 128 Q34 130 38 144 Q42 158 66 158 L260 164 L454 158 Q478 158 482 144 Q486 130 468 128Z" fill="#ffb02e" stroke="#3a1802" stroke-width="4.5" stroke-linejoin="round"/>
- <path d="M52 128 L104 124 L104 160 L66 158 Q42 158 38 144 Q34 130 52 128Z M468 128 L416 124 L416 160 L454 158 Q478 158 482 144 Q486 130 468 128Z" fill="#d83a26"/>
- <path d="M70 150 L450 150" stroke="#b86a08" stroke-width="3" opacity=".7"/>
- <text x="104" y="149" text-anchor="middle" font-family="Noto Sans Black" font-weight="900" font-size="15" letter-spacing="1" fill="#7a2405">KESTREL</text>
- <text x="420" y="149" text-anchor="middle" font-family="Noto Sans Black" font-weight="900" font-size="19" fill="#7a2405">04</text>
- <!-- engine nacelles on wing leading edge + prop arcs -->
- <g><ellipse cx="168" cy="104" rx="34" ry="9" fill="rgba(60,40,20,.5)"/><ellipse cx="352" cy="104" rx="34" ry="9" fill="rgba(60,40,20,.5)"/>
- <path d="M150 108 Q150 96 168 96 Q186 96 186 108 L186 168 Q186 182 168 182 Q150 182 150 168Z" fill="#8a2a18" stroke="#3a1802" stroke-width="4"/>
- <path d="M334 108 Q334 96 352 96 Q370 96 370 108 L370 168 Q370 182 352 182 Q334 182 334 168Z" fill="#8a2a18" stroke="#3a1802" stroke-width="4"/>
- <circle cx="168" cy="104" r="7" fill="#2a1200"/><circle cx="352" cy="104" r="7" fill="#2a1200"/></g>
- <!-- fuselage top-down: nose up, tapered tail down -->
- <path d="M260 14 C282 14 292 44 292 84 L292 196 C292 236 282 262 260 262 C238 262 228 236 228 196 L228 84 C228 44 238 14 260 14Z" fill="#fff3d6" stroke="#3a1802" stroke-width="4.5"/>
- <path d="M240 52 Q260 40 280 52 L280 76 Q260 66 240 76Z" fill="#173a4a"/>
- <g fill="#173a4a"><circle cx="238" cy="104" r="6"/><circle cx="282" cy="104" r="6"/><circle cx="238" cy="184" r="6"/><circle cx="282" cy="184" r="6"/><circle cx="238" cy="206" r="6"/><circle cx="282" cy="206" r="6"/></g>
- <path d="M228 222 Q260 234 292 222 L292 244 Q260 256 228 244Z" fill="#d83a26"/>
- <!-- tailplane at rear + slim fin centerline -->
- <path d="M260 232 L176 244 Q162 246 166 256 Q170 264 188 263 L260 258 L332 263 Q350 264 354 256 Q358 246 344 244Z" fill="#ffb02e" stroke="#3a1802" stroke-width="4" stroke-linejoin="round"/>
- <path d="M260 196 L268 252 Q260 258 252 252Z" fill="#f28c13" stroke="#3a1802" stroke-width="3"/>
-</symbol>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2a72"/><stop offset=".42" stop-color="#b84a7a"/><stop offset=".68" stop-color="#f28c4a"/><stop offset="1" stop-color="#ffd98a"/></linearGradient>
-<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#37c8b4"/><stop offset="1" stop-color="#146a72"/></linearGradient>
-</defs></svg>
-
-<!-- ============ 1 COVER : CHASE ============ -->
-<section class="screen" id="s1">
- <div class="scene"><svg viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice">
-  <rect width="1280" height="800" fill="url(#sky)"/>
-  <circle cx="548" cy="292" r="34" fill="#ffd98a" stroke="#f28c13" stroke-width="4"/><circle cx="548" cy="292" r="54" fill="#ffb02e" opacity=".22"/>
-  <!-- storm wall behind, left -->
-  <g><path d="M0 78 L300 78 L238 448 L0 448Z" fill="#23264a" opacity=".88"/>
-  <path d="M0 78 L300 78 L272 210 L0 240Z" fill="#31355e" opacity=".9"/>
-  <g stroke="#bcd6ff" stroke-width="3" opacity=".65"><path d="M40 150 l-24 70M110 130 l-24 70M180 160 l-24 70M70 280 l-24 70M150 300 l-24 70"/></g>
-  <path d="M238 448 L300 78" stroke="#0d0f24" stroke-width="6"/></g>
-  <rect y="448" width="1280" height="352" fill="url(#sea)"/>
-  <!-- karst left/right, dark outline -->
-  <g stroke="#2c1c08" stroke-width="4"><path d="M252 566 L286 330 Q296 272 356 270 L428 276 Q470 282 468 344 L456 566Z" fill="#5e6e34"/>
-  <path d="M268 478 L456 470 L452 528 L264 536Z" fill="#8a6a34"/><path d="M278 396 L462 388 L458 444 L272 452Z" fill="#a8843e"/>
-  <path d="M286 330 Q296 272 356 270 L428 276 Q464 280 467 318 L282 324Z" fill="#2f6e42"/></g>
-  <g stroke="#2c1c08" stroke-width="4"><path d="M884 548 L918 340 Q930 286 992 284 L1064 290 Q1106 296 1102 356 L1090 548Z" fill="#54622e"/>
-  <path d="M898 462 L1094 454 L1090 508 L894 516Z" fill="#7a5c2e"/><path d="M908 386 L1098 378 L1094 430 L904 438Z" fill="#96763a"/>
-  <path d="M918 340 Q930 286 992 284 L1064 290 Q1098 294 1101 330 L914 336Z" fill="#2a6238"/></g>
-  <!-- RUNWAY / SEA LANE 27 : lit perspective lane to the ring -->
-  <path d="M528 668 L650 452 L824 452 L958 668Z" fill="#173a4a" stroke="#0d2432" stroke-width="5"/>
-  <path d="M560 640 L664 470 L810 470 L924 640Z" fill="#1d5a6a"/>
-  <path d="M742 668 L736 452" stroke="#fff3d6" stroke-width="6" stroke-dasharray="30 24"/>
-  <path d="M528 668 L650 452 M958 668 L824 452" stroke="#ffd34d" stroke-width="5"/>
-  <text x="968" y="624" text-anchor="middle" font-family="Noto Sans Black" font-weight="900" font-size="38" fill="#fff3d6" stroke="#0d2432" stroke-width="1.5">27</text>
-  <circle cx="560" cy="640" r="24.7" fill="#ffb02e" opacity=".35"/><rect x="553" y="627" width="14" height="20" rx="6" fill="#ffd34d" stroke="#3a1802" stroke-width="2.5"/><circle cx="596" cy="566" r="19.0" fill="#ffb02e" opacity=".35"/><rect x="590" y="556" width="11" height="15" rx="4" fill="#ffd34d" stroke="#3a1802" stroke-width="2.5"/><circle cx="622" cy="512" r="15.2" fill="#ffb02e" opacity=".35"/><rect x="618" y="504" width="9" height="12" rx="4" fill="#ffd34d" stroke="#3a1802" stroke-width="2.5"/><circle cx="640" cy="478" r="11.399999999999999" fill="#ffb02e" opacity=".35"/><rect x="637" y="472" width="7" height="9" rx="3" fill="#ffd34d" stroke="#3a1802" stroke-width="2.5"/><circle cx="920" cy="640" r="24.7" fill="#ffb02e" opacity=".35"/><rect x="913" y="627" width="14" height="20" rx="6" fill="#ffd34d" stroke="#3a1802" stroke-width="2.5"/><circle cx="874" cy="566" r="19.0" fill="#ffb02e" opacity=".35"/><rect x="868" y="556" width="11" height="15" rx="4" fill="#ffd34d" stroke="#3a1802" stroke-width="2.5"/><circle cx="846" cy="512" r="15.2" fill="#ffb02e" opacity=".35"/><rect x="842" y="504" width="9" height="12" rx="4" fill="#ffd34d" stroke="#3a1802" stroke-width="2.5"/><circle cx="828" cy="478" r="11.399999999999999" fill="#ffb02e" opacity=".35"/><rect x="825" y="472" width="7" height="9" rx="3" fill="#ffd34d" stroke="#3a1802" stroke-width="2.5"/>
-  <!-- pier -->
-  <g stroke="#3a2408" stroke-width="3"><rect x="470" y="540" width="120" height="14" rx="4" fill="#8a5c14"/><path d="M486 554v36M574 554v36" stroke="#8a5c14" stroke-width="8"/></g>
-  <g stroke="#d8fff4" stroke-width="3" opacity=".45" fill="none"><path d="M60 616 q55-12 110 0 t110 0"/><path d="M980 630 q55-12 110 0 t110 0"/></g>
-
-  <!-- v6 art layer: foliage caps, strata lines, sea sparkle, storm edge -->
-  <g fill="#1f5c34" stroke="#143d20" stroke-width="3">
-   <circle cx="306" cy="288" r="24"/><circle cx="344" cy="272" r="28"/><circle cx="388" cy="270" r="26"/><circle cx="428" cy="284" r="22"/>
-   <circle cx="938" cy="302" r="23"/><circle cx="976" cy="286" r="27"/><circle cx="1020" cy="284" r="25"/><circle cx="1060" cy="298" r="21"/></g>
-  <g fill="#2f7a44"><circle cx="336" cy="266" r="14"/><circle cx="392" cy="264" r="12"/><circle cx="968" cy="280" r="13"/><circle cx="1026" cy="278" r="11"/></g>
-  <g stroke="#4a3410" stroke-width="3" opacity=".55" fill="none">
-   <path d="M272 430 Q360 418 460 426M266 502 Q360 492 454 500M902 424 Q996 412 1096 420M896 492 Q994 482 1092 490"/></g>
-  <g stroke="#eafff8" stroke-width="3" opacity=".5" stroke-linecap="round">
-   <path d="M120 560h44M210 596h36M90 640h52M1010 574h46M1108 612h38M990 652h54M300 612h34M420 648h40"/></g>
-  <path d="M262 214 L240 272 L260 269 L232 340 L288 258 L266 261 L292 214Z" fill="#ffd34d" stroke="#2a1200" stroke-width="3" opacity=".85"/>
-  <g stroke="#fff3d6" stroke-width="5" stroke-linecap="round" opacity=".5">
-   <path d="M300 404h64M282 446h78M316 488h56"/></g>
-  <path d="M356 560 Q470 506 606 522" stroke="#ffb02e" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="16 12"/>
-  <path d="M606 522 l-26-4 14 22Z" fill="#ffb02e" stroke="#2a1200" stroke-width="3"/>
-  <g fill="#ffffff" opacity=".85"><circle cx="470" cy="622" r="7"/><circle cx="512" cy="636" r="9"/><circle cx="560" cy="626" r="6"/><circle cx="614" cy="640" r="8"/><circle cx="668" cy="630" r="6"/></g>
-  <!-- TARGET RING ahead, lanterns lit 11/12 -->
-  <g><circle cx="812" cy="414" r="104" fill="rgba(255,176,46,.10)" stroke="#3a1802" stroke-width="13"/><circle cx="812" cy="414" r="104" fill="none" stroke="#ffd34d" stroke-width="8"/><circle cx="812" cy="414" r="86" fill="none" stroke="#fff3d6" stroke-width="2.5" stroke-dasharray="10 9" opacity=".8"/><circle cx="812" cy="310" r="22" fill="#ffb02e" opacity=".38"/><g transform="translate(812,310)"><rect x="-10" y="-13" width="20" height="26" rx="8" fill="#ffd34d" stroke="#3a1802" stroke-width="3"/><path d="M-6 -8v16M0 -10v20M6 -8v16" stroke="#8a4a08" stroke-width="1.8"/><rect x="-7" y="-17" width="14" height="5" rx="2" fill="#7a2405" stroke="#3a1802" stroke-width="1.5"/></g><circle cx="864" cy="324" r="22" fill="#ffb02e" opacity=".38"/><g transform="translate(864,324)"><rect x="-10" y="-13" width="20" height="26" rx="8" fill="#ffd34d" stroke="#3a1802" stroke-width="3"/><path d="M-6 -8v16M0 -10v20M6 -8v16" stroke="#8a4a08" stroke-width="1.8"/><rect x="-7" y="-17" width="14" height="5" rx="2" fill="#7a2405" stroke="#3a1802" stroke-width="1.5"/></g><circle cx="902" cy="362" r="22" fill="#ffb02e" opacity=".38"/><g transform="translate(902,362)"><rect x="-10" y="-13" width="20" height="26" rx="8" fill="#ffd34d" stroke="#3a1802" stroke-width="3"/><path d="M-6 -8v16M0 -10v20M6 -8v16" stroke="#8a4a08" stroke-width="1.8"/><rect x="-7" y="-17" width="14" height="5" rx="2" fill="#7a2405" stroke="#3a1802" stroke-width="1.5"/></g><circle cx="916" cy="414" r="22" fill="#ffb02e" opacity=".38"/><g transform="translate(916,414)"><rect x="-10" y="-13" width="20" height="26" rx="8" fill="#ffd34d" stroke="#3a1802" stroke-width="3"/><path d="M-6 -8v16M0 -10v20M6 -8v16" stroke="#8a4a08" stroke-width="1.8"/><rect x="-7" y="-17" width="14" height="5" rx="2" fill="#7a2405" stroke="#3a1802" stroke-width="1.5"/></g><circle cx="902" cy="466" r="22" fill="#ffb02e" opacity=".38"/><g transform="translate(902,466)"><rect x="-10" y="-13" width="20" height="26" rx="8" fill="#ffd34d" stroke="#3a1802" stroke-width="3"/><path d="M-6 -8v16M0 -10v20M6 -8v16" stroke="#8a4a08" stroke-width="1.8"/><rect x="-7" y="-17" width="14" height="5" rx="2" fill="#7a2405" stroke="#3a1802" stroke-width="1.5"/></g><circle cx="864" cy="504" r="22" fill="#ffb02e" opacity=".38"/><g transform="translate(864,504)"><rect x="-10" y="-13" width="20" height="26" rx="8" fill="#ffd34d" stroke="#3a1802" stroke-width="3"/><path d="M-6 -8v16M0 -10v20M6 -8v16" stroke="#8a4a08" stroke-width="1.8"/><rect x="-7" y="-17" width="14" height="5" rx="2" fill="#7a2405" stroke="#3a1802" stroke-width="1.5"/></g><circle cx="812" cy="518" r="22" fill="#ffb02e" opacity=".38"/><g transform="translate(812,518)"><rect x="-10" y="-13" width="20" height="26" rx="8" fill="#ffd34d" stroke="#3a1802" stroke-width="3"/><path d="M-6 -8v16M0 -10v20M6 -8v16" stroke="#8a4a08" stroke-width="1.8"/><rect x="-7" y="-17" width="14" height="5" rx="2" fill="#7a2405" stroke="#3a1802" stroke-width="1.5"/></g><circle cx="760" cy="504" r="22" fill="#ffb02e" opacity=".38"/><g transform="translate(760,504)"><rect x="-10" y="-13" width="20" height="26" rx="8" fill="#ffd34d" stroke="#3a1802" stroke-width="3"/><path d="M-6 -8v16M0 -10v20M6 -8v16" stroke="#8a4a08" stroke-width="1.8"/><rect x="-7" y="-17" width="14" height="5" rx="2" fill="#7a2405" stroke="#3a1802" stroke-width="1.5"/></g><circle cx="722" cy="466" r="22" fill="#ffb02e" opacity=".38"/><g transform="translate(722,466)"><rect x="-10" y="-13" width="20" height="26" rx="8" fill="#ffd34d" stroke="#3a1802" stroke-width="3"/><path d="M-6 -8v16M0 -10v20M6 -8v16" stroke="#8a4a08" stroke-width="1.8"/><rect x="-7" y="-17" width="14" height="5" rx="2" fill="#7a2405" stroke="#3a1802" stroke-width="1.5"/></g><circle cx="708" cy="414" r="22" fill="#ffb02e" opacity=".38"/><g transform="translate(708,414)"><rect x="-10" y="-13" width="20" height="26" rx="8" fill="#ffd34d" stroke="#3a1802" stroke-width="3"/><path d="M-6 -8v16M0 -10v20M6 -8v16" stroke="#8a4a08" stroke-width="1.8"/><rect x="-7" y="-17" width="14" height="5" rx="2" fill="#7a2405" stroke="#3a1802" stroke-width="1.5"/></g><circle cx="722" cy="362" r="22" fill="#ffb02e" opacity=".38"/><g transform="translate(722,362)"><rect x="-10" y="-13" width="20" height="26" rx="8" fill="#ffd34d" stroke="#3a1802" stroke-width="3"/><path d="M-6 -8v16M0 -10v20M6 -8v16" stroke="#8a4a08" stroke-width="1.8"/><rect x="-7" y="-17" width="14" height="5" rx="2" fill="#7a2405" stroke="#3a1802" stroke-width="1.5"/></g><g transform="translate(760,324)"><rect x="-10" y="-13" width="20" height="26" rx="8" fill="#3a3f5c" stroke="#3a1802" stroke-width="3"/><path d="M-6 -8v16M0 -10v20M6 -8v16" stroke="#8a4a08" stroke-width="1.8"/><rect x="-7" y="-17" width="14" height="5" rx="2" fill="#7a2405" stroke="#3a1802" stroke-width="1.5"/></g><g transform="translate(887,339)"><circle r="24" fill="#10121f" stroke="#ffd34d" stroke-width="4"/><text y="8" text-anchor="middle" font-family="Noto Sans Black" font-weight="900" font-size="24" fill="#ffd34d">11</text></g></g>
-  <!-- PLANE bigger, banked, heading into ring -->
-  <use href="#planeChase" x="292" y="260" width="560" height="297"/>
-  <path d="M360 660 Q540 622 760 650" stroke="#fff" stroke-width="8" fill="none" opacity=".55" stroke-linecap="round"/>
- </svg></div>
- <div class="topbar">
-  <div class="logo"><div class="t disp">LANTERN LINE</div><div class="s">TYPHOON No. 9 · LANTERN BAY</div></div>
-  <div class="sortie"><b>SORTIE 9/9</b><span>LAST LIGHT</span></div>
-  <div class="landfall panel"><div class="lab">LANDFALL IN<i>STORM IMMINENT</i></div>
-   <div class="walltrack"><small>WIN every sortie<br>LOSE airframe 0%</small></div>
-   <div class="clock black">4:47</div></div>
-  <div class="stat"><small>RESCUED</small><b>9/9</b></div>
-  <div class="stat"><small>SCORE</small><b>211450</b></div>
-  <div class="stat"><small>BEST</small><b style="font-size:19px;padding-top:5px">211450</b></div>
-  <div class="viewbtn panel"><b>CHASE VIEW ⛶</b><span>KESTREL 04 · THE NARROWS</span></div>
+<!-- FRAME 1 COVER -->
+<section class="frame" id="f-cover">
+ <div class="topbar"><div class="logo">AMBER REACH</div><div class="mission">FRONT TO SOLM FIELD</div><div class="thesis">THE AMBER LINE ON THE GROUND IS HOW FAR YOUR FUEL REACHES.</div><div class="clock">2:22</div></div>
+ <div class="legstrip"><span>LEG 3 OF 5</span><span class="done">✓ SURVEY LOW RINGS</span><span class="done">✓ DROP MAIL SACKS</span><span class="now">▶ BEAT THE STORM</span><span class="todo">○ RUSH THE DOCTOR</span><span class="todo">○ FERRY ON A THIN TANK</span></div>
+ <div class="scene">
+ <canvas class="gl" id="gl-cover" width="1280" height="468"></canvas><svg class="leaders" viewBox="0 0 1280 468"><line x1="470" y1="94" x2="165" y2="295" stroke="#3ddc84" stroke-width="4"/><circle cx="165" cy="295" r="13" fill="none" stroke="#3ddc84" stroke-width="5"/><circle cx="165" cy="295" r="4" fill="#3ddc84"/><line x1="982" y1="94" x2="915" y2="218" stroke="#ff8a3c" stroke-width="4"/><circle cx="915" cy="218" r="13" fill="none" stroke="#ff8a3c" stroke-width="5"/><circle cx="915" cy="218" r="4" fill="#ff8a3c"/></svg>
+ <div class="choice c2"><div class="n">2</div><b>HIDE FROM IT AT VELDA STRIP</b><span>+3 L&nbsp;&nbsp;3.6 L LEFT&nbsp;&nbsp;169 S EARLY</span></div>
+ <div class="choice c1"><div class="n">1</div><b>RACE IT TO SOLM FIELD</b><span>+6 L&nbsp;&nbsp;1.5 L LEFT&nbsp;&nbsp;15 S EARLY</span></div>
+ <div class="fuelend">YOUR FUEL ENDS HERE</div>
+ <div class="stormbar"><div class="face"></div><b>THE STORM IS GAINING ON YOU</b><span>PRESS 1 OR 2: 67 SECONDS LESS UNTIL IT IS THERE</span><div class="cd">9</div></div>
+ <div class="dmg"><i class="bad">WHEELS BENT</i><i>WING</i><i>TAIL</i></div>
  </div>
- <div class="phasebar panel"><div class="ph"><b>≋ THE LANTERN LINE</b><span>PHASE 3/3 THE WALL · GUST 32 KT · WALL 2.8 NM BEHIND</span></div>
-  <div class="ladder"><div>STEADY<b>×1</b></div><div>SMOOTH<b>×2</b></div><div>IN THE GROOVE<b>×4</b></div><div class="hot">ON RAILS<b>×8</b></div></div></div>
- <div class="heading"><div class="tape2"><span style="left:8%">24</span><span style="left:34%">W</span><span style="left:62%">30</span><span style="left:88%">33</span></div>
-  <div class="lab">HEADING</div><div class="val black">277°</div></div>
- <aside class="side paper goals"><div class="stage">● STAGE 3/3&nbsp;&nbsp;GOALS 3/6</div><h3 class="disp">THE RUN HOME</h3>
-  <ul>
-   <li class="done"><span class="box">✓</span>Land on sea lane 24</li>
-   <li class="done"><span class="box">✓</span>Load the last crew</li>
-   <li class="done"><span class="box">✓</span>Flare onto Pier 3</li>
-   <li><span class="box"></span>Thread 12 rings<small>10/12</small></li>
-   <li><span class="box"></span>Hold speed gates<small>10/12 on speed</small></li>
-   <li><span class="box"></span>Land 27 by landfall</li>
-  </ul>
-  <div class="chart"><svg viewBox="0 0 190 118"><g stroke="#7a9a72" fill="none" stroke-width="1.6"><circle cx="95" cy="59" r="18"/><circle cx="95" cy="59" r="34"/><circle cx="95" cy="59" r="50"/><path d="M20 96 Q60 40 110 52 T176 30 M14 74 Q70 96 128 78 T180 88"/><path d="M95 4v110M8 59h174"/></g>
-   <path d="M30 92 Q80 60 128 44 T172 26" stroke="#c22e1f" stroke-width="3" fill="none" stroke-dasharray="6 5"/>
-   <g fill="#2a7a4a"><circle cx="52" cy="66" r="7"/><circle cx="140" cy="80" r="9"/><circle cx="112" cy="30" r="6"/></g>
-   <text x="86" y="64" font-size="17">✈</text></svg></div>
-  <div class="chartlab"><span>CHART</span><span>2.3 NM</span></div>
- </aside>
- <aside class="side paper airframe"><h4>AIRFRAME <b>89%</b></h4>
-  <svg viewBox="0 0 190 74" style="width:100%"><g stroke="#241a10" stroke-width="3" stroke-linejoin="round"><path d="M95 30 L24 38 Q16 39 18 45 Q20 50 30 50 L95 52 L160 50 Q170 50 172 45 Q174 39 166 38Z" fill="#ffb02e"/><path d="M95 4 C103 4 106 16 106 30 L106 52 C106 64 102 70 95 70 C88 70 84 64 84 52 L84 30 C84 16 87 4 95 4Z" fill="#fff3d6"/><path d="M95 58 L64 64 Q58 65 60 69 Q62 72 70 71 L95 69 L120 71 Q128 72 130 69 Q132 65 126 64Z" fill="#ffb02e"/><circle cx="58" cy="44" r="7" fill="#ff5a45"/><circle cx="132" cy="44" r="7" fill="#37e0c8"/><path d="M74 30v34M116 30v34" stroke="#ff5a45" stroke-width="5"/></g></svg>
-  <div class="dmg"><span class="red">LEFT FLOAT 38%</span><small>foot bent: pulls left, no water landing</small>
-  <span class="gold">RIGHT ENGINE 74%</span><small>thrust down 14%</small></div>
-  <div class="dmg" style="margin-top:7px">FUEL <span class="red" style="float:right;font-size:21px">12%</span>
-  <small>L 62 · R 44 KG<br>RANGE 8.5 NM · 15 MIN</small></div>
-  <div class="fuelbar"><i style="width:12%"></i></div>
-  <div style="font-weight:900;color:#1d7a5e;font-size:14px">RWY 27 IN REACH</div>
-  <div class="decision"><h5>DECISION · BINGO FUEL</h5><p>104 kg aboard · bingo 124 kg</p>
-   <div class="opt"><b>1</b>STRAIGHT IN<small>drops 2 rings · lands with reserve</small></div>
-   <div class="opt"><b>2</b>PRESS ON<small>about 99 kg spare at the strip</small></div></div>
-  <div style="margin-top:8px;font-weight:900;font-size:13.5px;color:#241a10">REFITS 3/18<br><span style="color:#8a5c14">STORM EYES 2/6 · GUSTS −10%</span></div>
- </aside>
- <div class="tape" id="tapeSpd"><div class="lab">SPEED</div><div class="rail"><span style="top:12%">120</span><span style="top:38%">80</span><span style="top:64%">60</span><span style="top:88%">40</span><div class="val black" style="top:46%">93</div></div><div class="sub">KT · ON SPEED ✓</div></div>
- <div class="tape" id="tapeAlt"><div class="lab">ALTITUDE</div><div class="rail"><span style="top:10%">500</span><span style="top:34%">400</span><span style="top:58%">200</span><span style="top:82%">100</span><div class="val black" style="top:52%">311</div></div><div class="sub">−243 FPM</div></div>
- <div class="tag" style="left:398px;top:236px">RUNWAY 27<small>0.7 NM · ON GLIDESLOPE<br>XWIND 12 KT R · HEAD 15</small></div>
- <div class="tag" style="left:726px;top:226px;width:190px;font-size:16px">🏮 TARGET RING 11/12<small>11 LANTERNS LIT · GATE 72–96 KT<br><span class="teal">ON SPEED ✓ · 258 M</span></small></div>
- <div class="tag" style="left:288px;top:514px">CLEAN TURN<small>17° BANK · BALL CENTRED</small></div>
- <div class="tag" style="left:862px;top:498px;text-align:center"><span style="font-size:30px;color:#ffd34d">+6000</span><small>750 ×8 ON RAILS · ON SPEED ✓</small></div>
- <div class="bigpay disp" style="left:612px;top:566px;font-size:44px">ON RAILS! ×8</div>
- <div class="radio paper"><div class="ava">🎧</div><div class="who">MARA · HARBOUR RADIO</div>
-  <p>Flare path lit on 27, wind 310 at 19 gusting 32. Come home, Kestrel.</p></div>
- <div class="instr" data-instr="chase"></div>
- <div class="keys"><span><b>W/S</b>PITCH</span><span><b>A/D</b>ROLL</span><span><b>Q/E</b>RUDDER</span><span><b>R/F</b>THROTTLE</span><span><b>T</b>FLAPS</span><span><b>G</b>GEAR</span><span><b>B</b>BRAKES</span><span><b>SPACE</b>DROP</span><span><b>1/2</b>DECIDE</span><span><b>C</b>VIEW</span><span><b>TAB</b>CHART</span><span><b>P</b>PAUSE</span><span><b>M</b>MUTE</span></div>
+ <div class="panel" data-panel="cover"></div>
+ <div class="counts">600 SORTIES × 3 AEROPLANES = 1,800 FLIGHTS, EACH PROVED FLYABLE&nbsp;&nbsp;·&nbsp;&nbsp;24 STRIPS × 5 KINDS OF WORK × 5 WINDS</div>
 </section>
 
-<!-- ============ 2 COCKPIT ============ -->
-<section class="screen" id="s2">
- <div class="cockpitScene"><svg viewBox="0 0 1280 452" preserveAspectRatio="xMidYMid slice">
-  <rect width="1280" height="452" fill="#0d0f1c"/>
-  <defs><clipPath id="shield"><path d="M150 18 L1130 18 L1212 452 L68 452Z"/></clipPath></defs>
-  <g clip-path="url(#shield)">
-   <rect width="1280" height="452" fill="url(#sky)"/>
-   <circle cx="884" cy="178" r="38" fill="#ffd98a" stroke="#f28c13" stroke-width="4" opacity=".95"/>
-   <path d="M0 452 L0 250 L330 300 L470 452Z" fill="#4a3a5e"/>
-   <g><path d="M1010 330 L1046 170 Q1056 128 1112 126 L1170 130 Q1206 134 1202 186 L1190 330Z" fill="#5e6e34"/>
-   <path d="M1024 262 L1196 256 L1192 300 L1020 306Z" fill="#7a5c2e"/><path d="M1034 196 L1200 190 L1198 232 L1030 238Z" fill="#96763a"/>
-   <path d="M1046 170 Q1056 128 1112 126 L1170 130 Q1200 132 1202 162 L1042 166Z" fill="#2f6e42"/></g>
-   <rect y="300" width="1280" height="152" fill="url(#sea)"/>
-   <path d="M512 452 L606 300 L678 300 L780 452Z" fill="#173a4a" stroke="#ffd34d" stroke-width="4"/><path d="M548 452 L622 318 L662 318 L736 452Z" fill="#1d5a6a"/><text x="642" y="438" text-anchor="middle" font-family="Noto Sans Black" font-weight="900" font-size="34" fill="#fff3d6">24</text>
-   <path d="M642 452 L642 300" stroke="#fff3d6" stroke-width="4" stroke-dasharray="20 16"/>
-   <g><circle cx="642" cy="338" r="96" fill="rgba(255,176,46,.10)" stroke="#3a1802" stroke-width="11.700000000000001"/><circle cx="642" cy="338" r="96" fill="none" stroke="#ffd34d" stroke-width="7.2"/><circle cx="642" cy="338" r="79.8" fill="none" stroke="#fff3d6" stroke-width="2.25" stroke-dasharray="10 9" opacity=".8"/><circle cx="642" cy="242" r="19.8" fill="#ffb02e" opacity=".38"/><g transform="translate(642,242)"><rect x="-9.0" y="-11.700000000000001" width="18.0" height="23.400000000000002" rx="7.2" fill="#ffd34d" stroke="#3a1802" stroke-width="2.7"/><path d="M-5.4 -7.2v14.4M0 -9.0v18.0M5.4 -7.2v14.4" stroke="#8a4a08" stroke-width="1.62"/><rect x="-6.3" y="-15.3" width="12.6" height="4.5" rx="2" fill="#7a2405" stroke="#3a1802" stroke-width="1.5"/></g><circle cx="690" cy="255" r="19.8" fill="#ffb02e" opacity=".38"/><g transform="translate(690,255)"><rect x="-9.0" y="-11.700000000000001" width="18.0" height="23.400000000000002" rx="7.2" fill="#ffd34d" stroke="#3a1802" stroke-width="2.7"/><path d="M-5.4 -7.2v14.4M0 -9.0v18.0M5.4 -7.2v14.4" stroke="#8a4a08" stroke-width="1.62"/><rect x="-6.3" y="-15.3" width="12.6" height="4.5" rx="2" fill="#7a2405" stroke="#3a1802" stroke-width="1.5"/></g><circle cx="725" cy="290" r="19.8" fill="#ffb02e" opacity=".38"/><g transform="translate(725,290)"><rect x="-9.0" y="-11.700000000000001" width="18.0" height="23.400000000000002" rx="7.2" fill="#ffd34d" stroke="#3a1802" stroke-width="2.7"/><path d="M-5.4 -7.2v14.4M0 -9.0v18.0M5.4 -7.2v14.4" stroke="#8a4a08" stroke-width="1.62"/><rect x="-6.3" y="-15.3" width="12.6" height="4.5" rx="2" fill="#7a2405" stroke="#3a1802" stroke-width="1.5"/></g><circle cx="738" cy="338" r="19.8" fill="#ffb02e" opacity=".38"/><g transform="translate(738,338)"><rect x="-9.0" y="-11.700000000000001" width="18.0" height="23.400000000000002" rx="7.2" fill="#ffd34d" stroke="#3a1802" stroke-width="2.7"/><path d="M-5.4 -7.2v14.4M0 -9.0v18.0M5.4 -7.2v14.4" stroke="#8a4a08" stroke-width="1.62"/><rect x="-6.3" y="-15.3" width="12.6" height="4.5" rx="2" fill="#7a2405" stroke="#3a1802" stroke-width="1.5"/></g><circle cx="725" cy="386" r="19.8" fill="#ffb02e" opacity=".38"/><g transform="translate(725,386)"><rect x="-9.0" y="-11.700000000000001" width="18.0" height="23.400000000000002" rx="7.2" fill="#ffd34d" stroke="#3a1802" stroke-width="2.7"/><path d="M-5.4 -7.2v14.4M0 -9.0v18.0M5.4 -7.2v14.4" stroke="#8a4a08" stroke-width="1.62"/><rect x="-6.3" y="-15.3" width="12.6" height="4.5" rx="2" fill="#7a2405" stroke="#3a1802" stroke-width="1.5"/></g><circle cx="690" cy="421" r="19.8" fill="#ffb02e" opacity=".38"/><g transform="translate(690,421)"><rect x="-9.0" y="-11.700000000000001" width="18.0" height="23.400000000000002" rx="7.2" fill="#ffd34d" stroke="#3a1802" stroke-width="2.7"/><path d="M-5.4 -7.2v14.4M0 -9.0v18.0M5.4 -7.2v14.4" stroke="#8a4a08" stroke-width="1.62"/><rect x="-6.3" y="-15.3" width="12.6" height="4.5" rx="2" fill="#7a2405" stroke="#3a1802" stroke-width="1.5"/></g><circle cx="642" cy="434" r="19.8" fill="#ffb02e" opacity=".38"/><g transform="translate(642,434)"><rect x="-9.0" y="-11.700000000000001" width="18.0" height="23.400000000000002" rx="7.2" fill="#ffd34d" stroke="#3a1802" stroke-width="2.7"/><path d="M-5.4 -7.2v14.4M0 -9.0v18.0M5.4 -7.2v14.4" stroke="#8a4a08" stroke-width="1.62"/><rect x="-6.3" y="-15.3" width="12.6" height="4.5" rx="2" fill="#7a2405" stroke="#3a1802" stroke-width="1.5"/></g><circle cx="594" cy="421" r="19.8" fill="#ffb02e" opacity=".38"/><g transform="translate(594,421)"><rect x="-9.0" y="-11.700000000000001" width="18.0" height="23.400000000000002" rx="7.2" fill="#ffd34d" stroke="#3a1802" stroke-width="2.7"/><path d="M-5.4 -7.2v14.4M0 -9.0v18.0M5.4 -7.2v14.4" stroke="#8a4a08" stroke-width="1.62"/><rect x="-6.3" y="-15.3" width="12.6" height="4.5" rx="2" fill="#7a2405" stroke="#3a1802" stroke-width="1.5"/></g><circle cx="559" cy="386" r="19.8" fill="#ffb02e" opacity=".38"/><g transform="translate(559,386)"><rect x="-9.0" y="-11.700000000000001" width="18.0" height="23.400000000000002" rx="7.2" fill="#ffd34d" stroke="#3a1802" stroke-width="2.7"/><path d="M-5.4 -7.2v14.4M0 -9.0v18.0M5.4 -7.2v14.4" stroke="#8a4a08" stroke-width="1.62"/><rect x="-6.3" y="-15.3" width="12.6" height="4.5" rx="2" fill="#7a2405" stroke="#3a1802" stroke-width="1.5"/></g><circle cx="546" cy="338" r="19.8" fill="#ffb02e" opacity=".38"/><g transform="translate(546,338)"><rect x="-9.0" y="-11.700000000000001" width="18.0" height="23.400000000000002" rx="7.2" fill="#ffd34d" stroke="#3a1802" stroke-width="2.7"/><path d="M-5.4 -7.2v14.4M0 -9.0v18.0M5.4 -7.2v14.4" stroke="#8a4a08" stroke-width="1.62"/><rect x="-6.3" y="-15.3" width="12.6" height="4.5" rx="2" fill="#7a2405" stroke="#3a1802" stroke-width="1.5"/></g><circle cx="559" cy="290" r="19.8" fill="#ffb02e" opacity=".38"/><g transform="translate(559,290)"><rect x="-9.0" y="-11.700000000000001" width="18.0" height="23.400000000000002" rx="7.2" fill="#ffd34d" stroke="#3a1802" stroke-width="2.7"/><path d="M-5.4 -7.2v14.4M0 -9.0v18.0M5.4 -7.2v14.4" stroke="#8a4a08" stroke-width="1.62"/><rect x="-6.3" y="-15.3" width="12.6" height="4.5" rx="2" fill="#7a2405" stroke="#3a1802" stroke-width="1.5"/></g><g transform="translate(594,255)"><rect x="-9.0" y="-11.700000000000001" width="18.0" height="23.400000000000002" rx="7.2" fill="#3a3f5c" stroke="#3a1802" stroke-width="2.7"/><path d="M-5.4 -7.2v14.4M0 -9.0v18.0M5.4 -7.2v14.4" stroke="#8a4a08" stroke-width="1.62"/><rect x="-6.3" y="-15.3" width="12.6" height="4.5" rx="2" fill="#7a2405" stroke="#3a1802" stroke-width="1.5"/></g><g transform="translate(711,269)"><circle r="21.6" fill="#10121f" stroke="#ffd34d" stroke-width="3.6"/><text y="7.2" text-anchor="middle" font-family="Noto Sans Black" font-weight="900" font-size="21.6" fill="#ffd34d">11</text></g></g>
-   <g stroke="#d8ecff" stroke-width="2.2" opacity=".55"><path d="M220 40 l-30 84M420 26 l-30 84M640 44 l-30 84M880 30 l-30 84M1080 48 l-30 84M320 120 l-30 84M760 110 l-30 84"/></g>
-  </g>
-  <path d="M150 18 L1130 18 L1212 452 L68 452Z" fill="none" stroke="#c98a2d" stroke-width="7"/>
-  <path d="M68 452 L150 18 L96 18 L0 452Z M1212 452 L1130 18 L1184 18 L1280 452Z" fill="#10121f"/>
-  <path d="M612 452 L640 408 L668 452Z" fill="#10121f"/>
- </svg></div>
- <div class="topbar">
-  <div class="logo"><div class="t disp">LANTERN LINE</div><div class="s">TYPHOON No. 9 · LANTERN BAY</div></div>
-  <div class="sortie"><b>SORTIE 4/9</b><span>MEDEVAC AT PIER 3</span></div>
-  <div class="landfall panel"><div class="lab">LANDFALL IN<i>STORM BUILDING</i></div>
-   <div class="walltrack"><small>WIN every sortie<br>LOSE airframe 0%</small></div>
-   <div class="clock black">57:17</div></div>
-  <div class="stat"><small>RESCUED</small><b>0/9</b></div>
-  <div class="stat"><small>SCORE</small><b>068050</b></div>
-  <div class="stat"><small>BEST</small><b style="font-size:19px;padding-top:5px">068050</b></div>
-  <div class="viewbtn panel"><b>COCKPIT VIEW ⛶</b><span>LANTERN BAY · PIER 3</span></div>
+<!-- FRAME 2 RINGS -->
+<section class="frame" id="f-rings">
+ <div class="topbar"><div class="logo">AMBER REACH</div><div class="mission">SURVEY TO VIADUCT FIELD</div><div class="thesis">THE AMBER LINE ON THE GROUND IS HOW FAR YOUR FUEL REACHES.</div><div class="clock">4:10</div></div>
+ <div class="legstrip"><span>LEG 1 OF 5</span><span class="now">▶ SURVEY LOW RINGS</span><span class="todo">○ DROP MAIL SACKS</span><span class="todo">○ BEAT THE STORM</span><span class="todo">○ RUSH THE DOCTOR</span><span class="todo">○ FERRY ON A THIN TANK</span></div>
+ <div class="scene">
+ <canvas class="gl" id="gl-rings" width="1280" height="468"></canvas>
+ <div class="hudbox" style="left:22px;top:16px;font-size:27px">RINGS FLOWN&nbsp;&nbsp;<span style="color:#ffd75e">3 OF 6&nbsp;+9 L</span><span style="display:block;font-size:21px;color:#3ddc84">☑ 3 RINGS BY THE MIDDLE&nbsp;&nbsp;3 OF 3&nbsp;&nbsp;+1 L</span></div>
+ <div class="hudbox" style="left:742px;top:70px;font-size:32px;border:3px solid #3ddc84;color:#3ddc84">✓ RING 4: 220 M</div>
+ <div class="radio" style="left:190px;bottom:14px"><div class="face"></div>RIGHT. CLOSE IT: ONE RING MORE, +9 L</div>
+ <div class="dmg"><i>WHEELS</i><i>WING</i><i>TAIL</i></div>
+ <div class="dmg" style="left:14px;right:auto"><i>TAILWIND</i></div>
  </div>
- <div class="phasebar panel" style="width:600px"><div class="ph"><b>≋ THE OUTER BAND</b><span>PHASE 2/3 LOW CLOUD · GUST 17 KT</span></div>
-  <div class="ladder"><div class="hot">STEADY<b>×1</b></div><div>SMOOTH<b>×2</b></div></div></div>
- <div class="big3"><div><small>ALTITUDE</small><b>141 <i>FT</i></b></div><div><small>SPEED</small><b>74 <i>KT</i></b></div><div><small>HEADING</small><b>242° <i>WSW</i></b></div></div>
- <aside class="side paper goals" style="top:250px;width:238px"><div class="stage">● STAGE 1/2&nbsp;&nbsp;GOALS 0/2</div><h3 class="disp">SEA LANE 24</h3>
-  <ul><li><span class="box"></span>Land on sea lane 24</li><li><span class="box"></span>Load the patient</li></ul></aside>
- <aside class="side panel" style="top:250px;right:16px;width:238px;padding:9px 12px">
-  <div style="color:#ffb02e;font-weight:900;letter-spacing:.06em">DECISION</div>
-  <div style="font-size:21px;font-weight:900">GO AROUND?</div>
-  <p style="font-size:14px;font-weight:700;color:#cdd6ff">Unstable: sinking 955 fpm</p>
-  <div style="margin-top:6px;font-weight:800;font-size:14px"><b style="background:#fff3d6;color:#241a10;border-radius:3px;padding:0 7px">1</b> GO AROUND<br><small style="color:#ffd98a;margin-left:26px">about 25 kg and 90 s</small></div>
-  <div style="margin-top:5px;font-weight:800;font-size:14px"><b style="background:#fff3d6;color:#241a10;border-radius:3px;padding:0 7px">2</b> CONTINUE<br><small style="color:#ffd98a;margin-left:26px">arriving 955 fpm: hard landing risk</small></div>
- </aside>
- <div class="approach"><div class="t disp">FINAL APPROACH</div><div class="s">SEA LANE 24 · 0.3 NM · ON GLIDESLOPE</div>
-  <div class="warn">▼ DOWNDRAUGHT −276 FPM</div></div>
- <div class="checklist paper"><h5>WATER LANDING</h5><ul>
-  <li>✓ GEAR UP (HULL)</li><li>✓ FLAPS 2</li><li>✓ SPEED UNDER 80 KT</li><li>✓ WINGS LEVEL</li></ul></div>
- <div class="radio paper" style="bottom:292px;width:560px"><div class="ava">🎧</div><div class="who">MARA · HARBOUR RADIO</div>
-  <p>Swell one metre at Pier 3, wind from the north-east. Lane 24 is lit.</p></div>
- <div class="instr big" data-instr="cockpit"></div>
+ <div class="panel" data-panel="rings"></div>
+ <div class="counts">600 SORTIES × 3 AEROPLANES = 1,800 FLIGHTS, EACH PROVED FLYABLE&nbsp;&nbsp;·&nbsp;&nbsp;24 STRIPS × 5 KINDS OF WORK × 5 WINDS</div>
 </section>
 
-<!-- ============ 3 TURNAROUND ============ -->
-<section class="screen" id="s3">
- <div class="scene"><svg viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice">
-  <rect width="1280" height="800" fill="#c9a86a"/>
-  <path d="M0 0h1280v210q-320 90-640 30T0 210Z" fill="#2a5e4a"/>
-  <path d="M0 120q320-70 640-10t640-30v130q-320 80-640 20T0 210Z" fill="#3a7a5a" opacity=".8"/>
-  <path d="M760 190 L900 90 L1040 190Z M920 190 L1040 110 L1160 190Z" fill="#5e6a8c" opacity=".8"/>
-  <rect y="560" width="1280" height="240" fill="#b08c52"/>
-  <g stroke="#8a683a" stroke-width="3" opacity=".6"><path d="M0 620h1280M0 690h1280M200 560L80 800M640 560v240M1080 560l120 240"/></g>
- </svg></div>
- <div class="bigtitle"><div class="t disp">TURNAROUND</div><div class="ribbon">PICK 1 OF 3</div><br>
-  <div class="subtitle">LANDFALL IN 0 H 52 MIN · EVERY MINUTE ON THE RAMP IS A MINUTE CLOSER</div></div>
- <aside class="board paper"><h4><span>SORTIE BOARD</span><span>4/9 FLOWN</span></h4><ul id="sortieList"></ul></aside>
- <div class="mech paper"><div class="face">🧑‍🔧</div><div class="who">CHIEF MECHANIC · RUE</div>
-  <p>I can fill the tanks or patch the left float, Kestrel. Not both — the sky won't wait.</p></div>
- <div class="ramp" style="border:0;box-shadow:none;background:none;overflow:visible"><svg viewBox="0 0 606 296" preserveAspectRatio="xMidYMid slice">
-   <ellipse cx="303" cy="262" rx="260" ry="30" fill="rgba(90,58,20,.28)"/>
-   <use href="#planeTop" x="88" y="36" width="430" height="248"/>
-   <g><rect x="520" y="196" width="56" height="11" fill="#8a5c14"/><path d="M527 207v44M569 207v44" stroke="#8a5c14" stroke-width="6"/>
-   <circle cx="548" cy="152" r="16" fill="#ffd9a8"/><path d="M531 169h34l7 37h-48Z" fill="#f28c13"/><path d="M531 144q17-15 34 0l-4 11h-26Z" fill="#fff3d6"/></g>
-   <g fill="#c22e1f"><rect x="66" y="226" width="28" height="34" rx="4"/><rect x="102" y="226" width="28" height="34" rx="4"/></g>
-  </svg>
-  <div class="rtag" style="left:10px">KESTREL 04 ON THE RAMP</div>
-  <div class="rtag" style="right:10px;color:#ffb0a0">RAMP BUDGET 5 MIN PER TURNAROUND · TIGHT</div>
+<!-- FRAME 3 REFIT -->
+<section class="frame" id="f-refit">
+ <div class="topbar"><div class="logo">AMBER REACH</div><div class="mission">LEG 3 OF 5: REFIT AT PALM WELL</div><div class="clock">18.4 L</div></div>
+ <div class="scene" style="height:540px;background:linear-gradient(#f7b733,#e8862e 55%,#d97c26)">
+ <canvas class="gl" id="gl-refit" width="1280" height="540"></canvas>
+ <div class="hudbox" style="left:18px;top:16px;background:#ffc21c;color:#111;font-size:24px">FRONT TO CANYON MOUTH<span style="display:block;font-size:22px">7.3 KM, BRINGS +10.4 L</span></div>
+ <div class="hudbox" style="left:438px;top:16px;font-size:24px">MAIL TO DUNE END<span style="display:block;font-size:22px;color:#ffd75e">9.7 KM, BRINGS +11.7 L</span></div>
+ <div class="hudbox" style="left:838px;top:16px;font-size:24px">SURVEY TO DUNE END<span style="display:block;font-size:22px;color:#ffd75e">8.2 KM, BRINGS +10.1 L</span></div>
+ <div class="hudbox" style="left:330px;top:104px;border:3px solid #3ddc84;color:#3ddc84;font-size:25px">SMOOTH WING&nbsp; <span style="background:#ffc21c;color:#111;border-radius:50%;padding:0 9px">2</span>&nbsp; PAID: 2 L</div>
+ <div class="hudbox" style="left:868px;top:104px;border:3px solid #ffc21c;font-size:25px">SLIM TAIL&nbsp; <span style="background:#ffc21c;color:#111;border-radius:50%;padding:0 9px">3</span>&nbsp; FIT: 1 L</div>
+ <div class="hudbox" style="left:18px;top:150px;font-size:25px">▼ TAKE 2 L ALONG ▲</div>
+ <div style="position:absolute;left:36px;top:238px;width:216px;height:216px;border-radius:50%;background:radial-gradient(circle,#2b3136 58%,#14181b 60%);border:8px solid #8a5a1e;text-align:center;padding-top:38px;box-shadow:0 8px 22px rgba(0,0,0,.45)">
+  <div style="color:#ffd75e;font-weight:900;font-size:24px">THE DRUM</div><div style="font-weight:900;font-size:72px;line-height:1">18.4</div><div style="color:#ffd75e;font-weight:900;font-size:22px">GOLD AT 65</div></div>
+ <div class="hudbox" style="right:22px;bottom:26px;font-size:34px">WHEELS BENT<span style="display:block;font-size:24px;color:#ffd75e"><span style="background:#ffc21c;color:#111;border-radius:50%;padding:0 9px">1</span> MEND: 2 L&nbsp;&nbsp;DRAG +1.0 L A LEG</span></div>
  </div>
- <div class="cards3">
-  <article class="pick paper"><h3 class="disp">REFUEL</h3><div class="take"><div class="ic2">⛽</div><b>1</b><span>TAKE IT</span></div>
-   <div class="big">Tanks 25% → 95%</div><p>+633 kg fuel<br>Climb −192 fpm with the weight</p>
-   <div class="cost"><b>−9 MIN</b><span>OF STORM</span></div></article>
-  <article class="pick paper"><h3 class="disp">REPAIR</h3><div class="take"><div class="ic2">🔧</div><b>2</b><span>TAKE IT</span></div>
-   <div class="big">LEFT FLOAT 42% → 87%</div><p>Safe water landings again<br>Rue and two hands</p>
-   <div class="cost"><b>−11 MIN</b><span>OF STORM</span></div></article>
-  <article class="pick paper"><h3 class="disp">REFIT</h3><div class="take"><div class="ic2">🎛️</div><b>3</b><span>TAKE IT</span></div>
-   <div class="big">LEAN MIXTURE</div><p>Burn 8% less at cruise<br>LONG LEGS 1/6</p><div class="rare">COMMON</div>
-   <div class="cost"><b>−5 MIN</b><span>OF STORM</span></div></article>
+ <div style="height:208px;background:#20262b;border-top:4px solid #000;padding:14px 20px">
+  <div style="font-weight:900;font-size:25px">◉&nbsp; WHEELS BENT: 1.0 L MORE ON THIS LEG, AND 2 MORE FOLLOW. I WOULD MEND THEM</div>
+  <div style="display:flex;margin-top:14px;font-weight:900;font-size:26px">
+   <div style="flex:1.15;background:#ffc21c;color:#111;padding:12px 16px;border-radius:8px 0 0 8px">CANYON MOUTH&nbsp;&nbsp;7.3 KM</div>
+   <div style="flex:1;background:linear-gradient(90deg,#ffe9a8,#ffc21c 70%,#2456a6);color:#111;padding:12px 16px;border-radius:0 8px 8px 0;text-align:center">⚑ +4.0 KM</div></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-weight:900;font-size:27px">
+   <span style="color:#3ddc84">FLOWN AHEAD: 6.4 L LEFT, 69 S EARLY</span><span style="color:#ffd75e">DRUM THEN 28.8 L</span>
+   <span style="background:#ffc21c;color:#111;padding:8px 22px;border-radius:9px">ENTER: FLY</span></div>
  </div>
- <aside class="air2 paper"><h4><span>AIRFRAME</span><span>87%</span></h4>
-  <div class="planeTop"><svg viewBox="0 0 190 86" style="width:190px"><g stroke="#241a10" stroke-width="3" stroke-linejoin="round"><path d="M95 34 L24 42 Q16 43 18 49 Q20 54 30 54 L95 56 L160 54 Q170 54 172 49 Q174 43 166 42Z" fill="#ffb02e"/><path d="M95 6 C103 6 106 18 106 34 L106 58 C106 72 102 80 95 80 C88 80 84 72 84 58 L84 34 C84 18 87 6 95 6Z" fill="#fff3d6"/><path d="M95 66 L64 72 Q58 73 60 77 Q62 80 70 79 L95 77 L120 79 Q128 80 130 77 Q132 73 126 72Z" fill="#ffb02e"/><circle cx="58" cy="48" r="7" fill="#d83a26"/><circle cx="132" cy="48" r="7" fill="#d83a26"/><path d="M74 34v38M116 34v38" stroke="#14586a" stroke-width="5"/></g></svg></div>
-  <div class="dmg"><span class="red">LEFT FLOAT 42%</span><br><span style="color:#8a6a30">HULL 71%</span><br><span style="color:#2a7a4a">GEAR 83%</span></div>
-  <div class="dmg" style="margin-top:8px">FUEL 25% · 222 KG</div>
-  <div class="fuelbar"><i style="width:25%"></i></div>
-  <div style="font-weight:900;color:#3a2c18;line-height:1.45">PAYLOAD NONE<br>REFITS 2/18 · RESCUED 1</div>
- </aside>
- <div class="save">SAVE SLOT 1 · 44% · 52 MIN LEFT</div>
- <div class="keys"><span><b>1</b>REFUEL</span><span><b>2</b>REPAIR</span><span><b>3</b>REFIT</span><span><b>R</b>REROLL REFIT −2 MIN</span><span><b>CLICK</b>PICK A CARD</span><span><b>M</b>MUTE</span></div>
 </section>
 
-<!-- ============ 4 WIN : FLIGHT RECORDER ============ -->
-<section class="screen" id="s4">
- <div class="winWrap"></div>
- <div class="bigtitle"><div class="t disp">EVERY LANTERN LIT</div><br>
-  <div class="subtitle">TYPHOON No. 9 MADE LANDFALL 3:44 AFTER KESTREL 04 TOUCHED DOWN · 9/9 RESCUED</div></div>
- <article class="rec paper recL"><div class="holes"></div>
-  <h5>FLIGHT RECORDER · LAST LIGHT</h5><h3 class="disp">WHAT HAPPENED</h3>
-  <div class="graph"><svg viewBox="0 0 548 238" id="recGraph"></svg></div>
-  <div class="touch"><h6>TOUCHDOWN PLAN</h6><div class="strip"><i></i><div class="stamp">GREASER</div></div></div>
-  <div class="statgrid" style="grid-template-columns:repeat(4,1fr)">
-   <div><small>SINK</small><b>176 FPM</b></div><div><small>SPEED</small><b>52 KT</b></div>
-   <div><small>OFF CL</small><b>1.7 M</b></div><div><small>CRAB</small><b>3°</b></div></div>
- </article>
- <article class="rec paper recR"><div class="holes"></div>
-  <div class="gradeS disp">S</div>
-  <div class="finalScore"><small>FINAL SCORE</small><b class="black">250304</b></div>
-  <div class="newbest">NEW BEST!</div>
-  <div class="statgrid">
-   <div><small>SORTIES</small><b>9/9</b></div><div><small>RESCUED</small><b>9/9</b></div>
-   <div><small>RINGS</small><b>70</b></div><div><small>BEST LADDER</small><b style="font-size:19px;padding-top:4px">ON RAILS</b></div>
-   <div><small>CLEAN TURNS</small><b>35</b></div><div><small>FUEL LEFT</small><b>11%</b></div>
-   <div><small>DAMAGE TAKEN</small><b>55%</b></div><div><small>TIME</small><b>37:24</b></div></div>
-  <div style="display:flex;gap:22px;margin-top:16px">
-   <div style="flex:1.25"><h5>SCORE BY SORTIE</h5><div class="bars" id="sortieBars"></div></div>
-   <div style="flex:1"><h5>FRONTS OUTRUN</h5>
-    <div style="font-weight:900;line-height:1.9;color:#3a2c18;font-size:15px">≋ THE OUTER BAND<br>≋ THE GUST FRONT<br>≋ THE LANTERN LINE</div></div>
+<!-- FRAME 4 DELIVERED -->
+<section class="frame" id="f-delivered">
+ <div class="topbar"><div class="logo">AMBER REACH</div><div class="mission">MAIL TO FJORD HEAD</div><div class="thesis">THE AMBER LINE ON THE GROUND IS HOW FAR YOUR FUEL REACHES.</div><div class="clock">0:37</div></div>
+ <div class="legstrip"><span>LEG 5 OF 5</span><span class="done">✓ SURVEY LOW RINGS</span><span class="done">✓ DROP MAIL SACKS</span><span class="done">✓ BEAT THE STORM</span><span class="done">✓ RUSH THE DOCTOR</span><span class="done">✓ FERRY ON A THIN TANK</span></div>
+ <div style="position:relative;height:710px;background:linear-gradient(#333b42,#232a30);padding:18px 30px 26px;overflow:hidden">
+ <div style="display:flex;gap:26px">
+  <div style="flex:1">
+   <div style="font-family:'Noto Sans Display';font-weight:900;font-size:70px;color:#ffc21c;line-height:1;text-shadow:3px 3px 0 #000">DELIVERED <span style="font-size:56px">★★★</span></div>
+   <div style="font-weight:900;font-size:34px;margin-top:10px">TOUCHDOWN 51 KM/H, SINK 0.6 M/S, ON THE LINE: <span style="color:#3ddc84">SOFT</span></div>
+   <div style="font-weight:900;font-size:31px;color:#ffd75e;margin-top:6px">ROUND DONE: 65.7 L, GOLD MEDAL, 1 OF 20</div>
   </div>
-  <h5 style="margin-top:26px">FEATS 7/20</h5><div class="feats" id="feats"></div>
-  <div class="incident">INCIDENT LOG: MEDEVAC AT PIER 3: HARD landing at 640 fpm, gear 100%→83%, hull 100%→71%</div>
- </article>
- <div class="winBtns"><button>FLY AGAIN <b>R</b></button><button>SAME SEED <b>S</b></button><button>HANGAR <b>ESC</b></button><span>SEED 9 · 9 SORTIES</span></div>
+  <div style="width:380px;height:164px;border:4px solid #f5f0e0;border-radius:14px;overflow:hidden;position:relative;background:linear-gradient(#f7c873,#e8862e);flex:none">
+   <canvas class="gl" id="gl-delivered" width="300" height="138"></canvas><svg viewBox="0 0 300 138" style="position:absolute;inset:0;width:100%;height:100%"><polygon points="42,4 64,4 58,44 50,44" fill="#2456a6"/><polygon points="64,4 86,4 70,44 58,44" fill="#f5f0e0"/><circle cx="64" cy="76" r="34" fill="#ffc21c" stroke="#b8860b" stroke-width="5"/><path d="M48 76 h32 M64 60 v32 M53 66 l11 10 11-10" stroke="#8a5a1e" stroke-width="6" fill="none"/></svg>
+  </div>
+ </div>
+ <div style="margin-top:14px;border:3px solid #9fd8e8;border-radius:14px;overflow:hidden;background:linear-gradient(#173a5e,#2e6f8e)">
+  <div style="color:#3ddc84;font-weight:900;font-size:29px;padding:10px 18px 2px">MARA SAID 6.4 L: YOU MADE 6.4 L</div>
+  <svg viewBox="0 0 1228 190" style="width:100%;height:152px;display:block">
+   <polygon points="0,190 0,150 180,138 300,162 430,92 540,146 650,72 760,142 900,116 1040,154 1228,138 1228,190" fill="#c9a13a"/>
+   <path d="M30 118 Q220 44 420 62 T820 54 Q1020 46 1130 118" stroke="#fff" stroke-width="7" fill="none"/>
+   <circle cx="300" cy="60" r="19" fill="#ffc21c" stroke="#111" stroke-width="3"/><text x="300" y="68" text-anchor="middle" font-size="21" font-weight="900">2</text>
+   <circle cx="640" cy="58" r="19" fill="#f5f0e0" stroke="#111" stroke-width="3"/><text x="640" y="66" text-anchor="middle" font-size="21" font-weight="900">1</text>
+   <text x="676" y="44" font-size="25" font-weight="900" fill="#fff">7.6 L</text>
+   <path d="M900 64 V132" stroke="#9fd8e8" stroke-width="4" stroke-dasharray="7 7"/><circle cx="900" cy="140" r="11" fill="#3ddc84"/>
+   <g transform="translate(1046,66)">
+    <rect x="-6" y="76" width="188" height="11" rx="3" fill="#2b3136"/>
+    <rect x="8" y="80" width="24" height="4" fill="#f5f0e0"/><rect x="52" y="80" width="24" height="4" fill="#f5f0e0"/><rect x="96" y="80" width="24" height="4" fill="#f5f0e0"/><rect x="140" y="80" width="24" height="4" fill="#f5f0e0"/>
+    <polygon points="14,44 2,12 22,10 38,38" fill="#e23b2e" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="6,50 -8,62 30,58 40,48" fill="#f2ede0" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M10 46 Q14 34 44 30 L104 26 Q146 26 160 40 Q164 50 150 55 L58 60 Q18 60 10 46Z" fill="#f2ede0" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M18 52 L150 48 L146 55 L56 59 Q26 59 18 52Z" fill="#2456a6"/>
+    <polygon points="76,28 118,14 132,20 102,34 82,36" fill="#f2ede0" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="118,14 132,20 124,26 110,22" fill="#e23b2e"/>
+    <path d="M104 27 L126 27 L136 38 L108 39 Q102 33 104 27Z" fill="#173a5e" stroke="#222" stroke-width="2.5"/>
+    <rect x="84" y="31" width="13" height="9" rx="2" fill="#173a5e"/>
+    <ellipse cx="166" cy="42" rx="4" ry="25" fill="#222" opacity=".55"/>
+    <polygon points="158,36 172,42 158,49" fill="#ffc21c" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M96 58 L88 72 M116 57 L124 72" stroke="#222" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="86" cy="74" r="8" fill="#16191c" stroke="#f5f0e0" stroke-width="2"/><circle cx="126" cy="74" r="8" fill="#16191c" stroke="#f5f0e0" stroke-width="2"/>
+    <circle cx="28" cy="66" r="5" fill="#16191c"/>
+   </g>
+   <text x="1062" y="58" font-size="24" font-weight="900" fill="#3ddc84">SOFT ✓</text>
+   <text x="24" y="172" font-size="23" font-weight="900" fill="#3a2a10">SKARN STRIP</text>
+   <text x="1050" y="172" font-size="23" font-weight="900" fill="#3a2a10">FJORD HEAD</text>
+  </svg>
+  <div style="position:relative;height:52px;background:#14181b">
+   <div style="position:absolute;left:0;top:0;bottom:0;width:82%;background:#ffc21c"></div>
+   <span style="position:absolute;left:18px;top:10px;font-weight:900;font-size:27px;color:#111">22.0 L</span>
+   <span style="position:absolute;right:18px;top:10px;font-weight:900;font-size:27px">6.4 L LEFT</span>
+   <span style="position:absolute;left:80px;top:-118px;background:rgba(8,12,14,.92);border-radius:10px;padding:10px 20px 10px 66px;font-weight:900;font-size:28px"><i style="position:absolute;left:9px;top:5px;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#ffd9b0 0 34%,#333 35% 46%,#b03a2e 47%);border:3px solid #9fd8e8"></i>ONE SACK MORE UNDER YOUR SEAT</span>
+  </div>
+ </div>
+ <div style="display:flex;gap:40px;align-items:flex-end;margin-top:14px;font-weight:900">
+  <div><small style="font-size:20px;color:#cfd6da">FUEL LEFT</small><div style="font-size:44px;line-height:1.05">6.4 L</div></div>
+  <div><small style="font-size:20px;color:#cfd6da">PAID</small><div style="font-size:44px;line-height:1.05">+12 L</div></div>
+  <div><small style="font-size:20px;color:#cfd6da">SACKS</small><div style="font-size:44px;line-height:1.05">3 OF 3</div></div>
+  <div><small style="font-size:20px;color:#cfd6da">EXTRAS</small><div style="font-size:44px;line-height:1.05">3 OF 3</div></div>
+  <div><small style="font-size:20px;color:#cfd6da">LAMPS</small><div style="font-size:44px;line-height:1.05">3 OF 3</div></div>
+  <div style="margin-left:auto;display:flex;gap:12px">
+   <span style="background:#ffc21c;color:#111;font-size:30px;padding:12px 22px;border-radius:9px">NEXT <small style="border:2px solid #111;border-radius:5px;padding:0 7px">ENTER</small></span>
+   <span style="background:#4a545c;font-size:30px;padding:12px 22px;border-radius:9px">AGAIN</span>
+   <span style="background:#4a545c;font-size:30px;padding:12px 22px;border-radius:9px">MAP</span></div>
+ </div>
+ <div class="kindrow">
+  <span class="kindcard"><span class="khead"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd75e" stroke-width="2.4"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="#ffd75e" stroke="none"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>SURVEY<span class="kcheck">✓</span></span><span class="kval">+13.7 L</span></span>
+  <span class="kindcard"><span class="khead"><svg viewBox="0 0 24 24" fill="#ffd75e"><path d="M6 18a4.5 4.5 0 0 1-.6-8.95A6 6 0 0 1 17 7.6 4.8 4.8 0 0 1 18.5 18Z"/></svg>FRONT<span class="kcheck">✓</span></span><span class="kval">+14.1 L</span></span>
+  <span class="kindcard"><span class="khead"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd75e" stroke-width="2.4" stroke-linecap="round"><path d="M3 8q3-3 6 0t6 0 6 0M3 14q3-3 6 0t6 0 6 0M3 20q3-3 6 0t6 0 6 0"/></svg>FERRY<span class="kcheck">✓</span></span><span class="kval">+8.1 L</span></span>
+  <span class="kindcard"><span class="khead"><svg viewBox="0 0 24 24" fill="#ffd75e"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"/></svg>DOCTOR<span class="kcheck">✓</span></span><span class="kval">+11.5 L</span></span>
+  <span class="kindcard sel"><span class="khead"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd75e" stroke-width="2.4"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M4 8l8 6 8-6"/></svg>MAIL<span class="kcheck">✓</span></span><span class="kval">+18.4 L</span></span>
+  <span class="kindcard gold"><span class="khead"><svg viewBox="0 0 24 24"><path d="M8 2h8l-2.2 7H10.2Z" fill="#2456a6"/><circle cx="12" cy="16" r="6" fill="#ffc21c" stroke="#b8860b" stroke-width="2"/><path d="M12 12.5v7M8.8 14.2l3.2 2.4 3.2-2.4" stroke="#8a5a1e" stroke-width="1.8" fill="none"/></svg><span class="kval">65.7 L</span></span><span class="ksub">GOLD MEDAL</span></span>
+ </div>
+ </div>
 </section>
+<div class="vintage"></div>
 </div>
 <script>
-const q=new URLSearchParams(location.search);let cur=+(q.get('s')||1);
-function show(n){cur=((n-1)%4+4)%4+1;document.querySelectorAll('.screen').forEach((e,i)=>e.classList.toggle('on',i===cur-1))}
-show(cur);
-addEventListener('keydown',e=>{if(e.key>='1'&&e.key<='4'&&cur===3)show(1);else if(e.key==='c'||e.key==='C')show(cur===1?2:1);
- else if(e.key==='Enter'||e.key===' ')show(cur+1);else if(e.key==='ArrowRight')show(cur+1);else if(e.key==='ArrowLeft')show(cur-1)});
-document.querySelectorAll('.pick').forEach(p=>p.onclick=()=>show(1));
-/* gauges */
-function gauge(label,val,unit,ang,color){let ticks='';for(let i=0;i<=10;i++){const a=(-210+i*24)*Math.PI/180,x1=50+38*Math.cos(a),y1=50+38*Math.sin(a),x2=50+43*Math.cos(a),y2=50+43*Math.sin(a);
- ticks+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffe9bd" stroke-width="${i%5?1.4:2.6}"/>`+(i%2||i===0||i===10?'':`<text x="${50+31*Math.cos(a)}" y="${52.5+31*Math.sin(a)}" text-anchor="middle" font-size="7.5" font-weight="900" fill="#ffd98a" font-family="Noto Sans Condensed">${i*2}</text>`)}
- return `<div class="gauge"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48.5" fill="#0d0f1c" stroke="#2a1500" stroke-width="3"/><circle cx="50" cy="50" r="45" fill="#14172a" stroke="#e8a83c" stroke-width="2.5"/>
- <circle cx="50" cy="50" r="40" fill="none" stroke="${color}" stroke-width="4" stroke-dasharray="70 182" transform="rotate(120 50 50)" opacity=".85"/>${ticks}
- <line x1="50" y1="50" x2="${50+34*Math.cos(ang*Math.PI/180)}" y2="${50+34*Math.sin(ang*Math.PI/180)}" stroke="#ffb02e" stroke-width="4" stroke-linecap="round"/>
- <circle cx="50" cy="50" r="6" fill="#ffb02e" stroke="#5a3405" stroke-width="2"/>
- <text x="50" y="72" text-anchor="middle" font-size="10.5" font-weight="900" fill="#ffe9bd" font-family="Noto Sans Condensed">${label}</text>
- <text x="50" y="86" text-anchor="middle" font-size="12" font-weight="900" fill="#fff" font-family="Noto Sans Condensed">${val} ${unit}</text></svg></div>`}
-const annun=`<div class="annun"><div class="on">GEAR DOWN</div><div class="on">FLAPS 2</div><div class="on">LANDING LT</div><div class="warn">LOW FUEL</div><div>STALL</div><div class="warn">HOT ENG</div><div>OVER G</div></div>`;
-document.querySelector('[data-instr="chase"]').innerHTML=`
- <div class="who2"><b>◉ PANEL LIGHTS ON</b><span class="no">No. 04</span><span>KESTREL 04<br>93 KT · 311 FT</span></div>
- <div class="gauges">${annun}<div class="grow">
- ${gauge('AIRSPEED','93','KT',-38,'#37e0c8')}${gauge('ATTITUDE','','',-90,'#2a9ec8')}${gauge('ALTITUDE','311','FT',-120,'#ffb02e')}
- ${gauge('TURN COORD','','',-90,'#37e0c8')}${gauge('HEADING','277','°',-64,'#ffb02e')}${gauge('VERT SPEED','-243','FPM',-108,'#ff7a5c')}
- <div class="gaugeGrid" style="grid-template-columns:repeat(2,46px);gap:4px">
-  ${gauge('FUEL L','62','KG',-150,'#37e0c8')}${gauge('FUEL R','44','KG',-165,'#37e0c8')}
-  ${gauge('L COOL','1507','',-60,'#ffb02e')}${gauge('R COOL','1507','',-60,'#ffb02e')}</div>
- </div></div>
- <div class="throttle panel"><b>THROTTLE<br>LOW</b><div class="slots"><div class="slot"><i style="bottom:30%"></i></div><div class="slot"><i style="bottom:30%"></i></div></div><div class="pct">30%</div></div>`;
-document.querySelectorAll('[data-instr="chase"] .gaugeGrid .gauge').forEach(g=>{g.style.width='46px';g.style.height='46px'});
-document.querySelector('[data-instr="cockpit"]').innerHTML=`
- <div class="gauges" style="justify-content:center"><div class="grow">
- ${gauge('AIRSPEED','74','KT',-70,'#37e0c8')}${gauge('ATTITUDE','','',-90,'#2a9ec8')}${gauge('ALTITUDE','141','FT',-150,'#ffb02e')}
- ${gauge('TURN COORD','','',-90,'#37e0c8')}${gauge('HEADING','242','°',-96,'#ffb02e')}${gauge('VERT SPEED','-960','FPM',-40,'#ff7a5c')}
- <div class="gaugeGrid">${gauge('FUEL L','300','KG',-80,'#37e0c8')}${gauge('FUEL R','262','KG',-95,'#37e0c8')}
- ${gauge('L COOL','1507','',-60,'#ffb02e')}${gauge('R COOL','1507','',-60,'#ffb02e')}</div>
- </div>${annun.replace('GEAR DOWN','GEAR UP')}</div>
- <div class="throttle panel"><b>THROTTLE<br>LOW</b><div class="slots"><div class="slot"><i style="bottom:41%"></i></div><div class="slot"><i style="bottom:41%"></i></div></div>
- <div style="font-size:11px;color:#ffd98a;font-weight:900">BEST RANGE</div><div class="pct">41%</div></div>`;
-/* sortie board */
-const sorties=[['CHECK RIDE','Circuit and landing','S'],['THE NARROWS','Gorge run against the clock','S'],
-['STORM WARNING','Flares over five fleets','S'],['MEDEVAC AT PIER 3','Water landing and patient lift','A'],
-['LOST JUNK','Fog search, escort the ferry',''],['SUPPLY RUN','Low, slow crate drops',''],
-['LIGHTHOUSE KEEPER','Cliff strip, beat the swell',''],["HEAVEN'S GATE",'Sick engine, through the arch',''],
-['LAST LIGHT','Crew, flare, and the run home','']];
-document.getElementById('sortieList').innerHTML=sorties.map((s,i)=>
- `<li class="${i===4?'next':i>4?'lock':''}"><span class="ic">${i<4?'✓':i===4?'◎':'🔒'}</span>${i+1}. ${s[0]}<small>${s[1]}</small>
- ${s[2]?`<span class="grade">${s[2]}</span>`:i===4?'<span class="nx">NEXT ▶</span>':''}</li>`).join('');
-/* recorder graph */
-(function(){let g='';for(let x=30;x<540;x+=34)g+=`<line x1="${x}" y1="12" x2="${x}" y2="212" stroke="#e3d3a4"/>`;
- for(let y=12;y<220;y+=25)g+=`<line x1="30" y1="${y}" x2="538" y2="${y}" stroke="#e3d3a4"/>`;
- const alt='M34,44 L110,58 L190,92 L270,128 L350,158 L430,186 L500,208 L534,218';
- const spd='M34,66 L110,54 L190,72 L270,62 L350,78 L430,70 L490,96 L534,150';
- const marks=[[70,'#5e4a8c','CHECK'],[170,'#e8a83c','RING 4'],[250,'#2a9e8f','MEDEVAC'],[340,'#e8a83c','RING 9'],[450,'#5e4a8c','WALL'],[524,'#c22e1f','GREASER']];
- document.getElementById('recGraph').innerHTML=g+
- `<path d="${alt}" fill="none" stroke="#14586a" stroke-width="3.5"/><path d="${spd}" fill="none" stroke="#c22e1f" stroke-width="3"/>`+
- marks.map(m=>`<line x1="${m[0]}" y1="18" x2="${m[0]}" y2="212" stroke="${m[1]}" stroke-dasharray="4 4"/><circle cx="${m[0]}" cy="30" r="6" fill="${m[1]}"/><text x="${m[0]+8}" y="52" font-size="12" font-weight="900" font-weight="900" fill="${m[1]}" transform="rotate(90 ${m[0]+8} 52)">${m[2]}</text>`).join('')+
- `<text x="36" y="232" font-size="11" font-weight="900" fill="#14586a">ALT FT (MAX 720)</text><text x="210" y="232" font-size="11" font-weight="900" fill="#c22e1f">SPEED KT (MAX 116)</text>`})();
-/* bars + feats */
-const heights=[34,42,38,46,44,40,48,44,72];
-document.getElementById('sortieBars').innerHTML=heights.map((h,i)=>
- `<div class="${i===8?'last':''}" style="height:${h}px"><span>${i+1}${i===8?'A':'S'}</span></div>`).join('');
-const icons=['✈','🎯','≋','↩','🛡','🏮','⏱','♥','🛟','◎','⚓','🌧','🔍','🛬','〰','🔥','🗺','🏆','✚','★'];
-document.getElementById('feats').innerHTML=icons.map((ic,i)=>`<i class="${i<7?'':'off'}">${ic}</i>`).join('');
+function gauge(label,val,sub,color,frac){
+ let ticks='';for(let i=0;i<=10;i++){const a=Math.PI*0.75+i*Math.PI*1.5/10;const x1=75+Math.cos(a)*58,y1=75+Math.sin(a)*58,x2=75+Math.cos(a)*66,y2=75+Math.sin(a)*66;ticks+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#cfd6da" stroke-width="3"/>`}
+ const a=Math.PI*0.75+frac*Math.PI*1.5,nx=75+Math.cos(a)*52,ny=75+Math.sin(a)*52;
+ return `<div class="gauge"><svg viewBox="0 0 150 158"><circle cx="75" cy="75" r="71" fill="#10151a" stroke="#8b959e" stroke-width="5"/>${ticks}<path d="M22 108 A62 62 0 0 1 34 40" stroke="${color}" stroke-width="8" fill="none"/><line x1="75" y1="75" x2="${nx}" y2="${ny}" stroke="#ffc21c" stroke-width="5" stroke-linecap="round"/><circle cx="75" cy="75" r="8" fill="#ffc21c"/><text x="75" y="52" text-anchor="middle" font-size="17" font-weight="900" fill="#cfd6da">${label}</text><text x="75" y="112" text-anchor="middle" font-size="40" font-weight="900" fill="#fff">${val}</text><text x="75" y="140" text-anchor="middle" font-size="19" font-weight="900" fill="${color}">${sub}</text></svg></div>`}
+function attitude(sub){return `<div class="gauge"><svg viewBox="0 0 150 158"><circle cx="75" cy="75" r="71" fill="#7fb2d9" stroke="#8b959e" stroke-width="5"/><path d="M4 82 A71 71 0 0 0 146 82 L146 75 A71 71 0 0 1 4 75Z" fill="#8a5a33"/><line x1="18" y1="78" x2="132" y2="78" stroke="#fff" stroke-width="4"/><polygon points="75,58 86,74 64,74" fill="#ffc21c"/><rect x="48" y="96" width="54" height="22" rx="11" fill="#10151a"/><circle cx="75" cy="107" r="7" fill="#fff"/><text x="75" y="140" text-anchor="middle" font-size="20" font-weight="900" fill="#3ddc84">${sub}</text></svg></div>`}
+function thrBox(rows,hl){
+ return `<div class="thr"><h4>THROTTLE <span>TO SPARE AT THE STRIP</span></h4>`+
+ rows.map((r,i)=>`<div class="row${i===hl?' hl':''}"><span>${r[0]}</span>${r[2]?`<span class="short">${r[1]}</span>`:`<em>${r[1]}</em>`}</div>`).join('')+`</div>`}
+const map=`<div class="map"><svg viewBox="0 0 150 150"><path d="M35 20 Q90 5 118 42 Q132 92 96 128 Q55 145 30 108 Q12 60 35 20Z" fill="#e8c33a"/><circle cx="78" cy="70" r="7" fill="#e23b2e"/><path d="M78 52 l7 20 h-14Z" fill="#fff"/></svg></div>`;
+function panelHTML(c){
+ return gauge('SPD KM/H',c.spd[0],c.spd[1],'#e23b2e',c.spd[2])
+ +gauge('ALT M',c.alt[0],c.alt[1],'#ffc21c',c.alt[2])
+ +attitude(c.att)
+ +gauge('HDG',c.hdg[0],c.hdg[1],'#3ddc84',c.hdg[2])
+ +thrBox(c.thr,c.hl)
+ +gauge('FUEL',c.fuel[0],c.fuel[1],'#ff8a3c',c.fuel[2])
+ +map}
+const PANELS={
+ cover:{spd:['131','STALL 63',.72],alt:['378','WIND 4',.55],att:'UP 5.4',hdg:['023°','CALM',.08],
+  thr:[['FULL 100%','+1.0 KM'],['BEST 62%','+3.0 KM'],['IDLE 0%','1.1 KM SHORT',1]],hl:0,fuel:['6.9 L','= 49 S',.3]},
+ rings:{spd:['106','STALL 55',.58],alt:['33','WIND 12',.12],att:'LEVEL',hdg:['172°','TAIL +11',.48],
+  thr:[['FULL 58%','+0.6 KM'],['BEST 62%','+1.4 KM'],['IDLE 0%','2.2 KM SHORT',1]],hl:1,fuel:['5.8 L','= 3 MIN',.25]}
+};
+Object.keys(PANELS).forEach(k=>{document.querySelector(`[data-panel="${k}"]`).innerHTML=panelHTML(PANELS[k])});
+const shot=new URLSearchParams(location.search).get('shot')||'cover';
+document.getElementById('f-'+shot).classList.add('on');
+let order=['cover','rings','refit','delivered'],cur=order.indexOf(shot);
+addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='ArrowRight'){cur=(cur+1)%4;order.forEach((s,i)=>document.getElementById('f-'+s).classList.toggle('on',i===cur))}});
+</script><script src="vendor/three.min.js"></script>
+<script>
+// AMBER REACH v2 — real Three.js WebGL low-poly golden-hour scenes
+(function(){
+const V3=THREE.Vector3;
+let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+function mat(c,r=0.9){return new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:0.02,flatShading:true})}
+function skyDome(top,mid,hor){
+  const m=new THREE.Mesh(new THREE.SphereGeometry(320,24,14),new THREE.ShaderMaterial({
+    side:THREE.BackSide,depthWrite:false,fog:false,
+    uniforms:{top:{value:new THREE.Color(top)},mid:{value:new THREE.Color(mid)},hor:{value:new THREE.Color(hor)}},
+    vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader:'uniform vec3 top;uniform vec3 mid;uniform vec3 hor;varying vec3 vP;void main(){float h=normalize(vP).y;vec3 c=h>0.18?mix(mid,top,smoothstep(0.18,0.75,h)):mix(hor,mid,smoothstep(-0.08,0.18,h));gl_FragColor=vec4(c,1.0);}'
+  }));return m;
+}
+function lights(scene,sunPos,sunCol=0xffb45e,sunI=3.0){
+  const sun=new THREE.DirectionalLight(sunCol,sunI);sun.position.copy(sunPos);
+  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+  sun.shadow.camera.left=-70;sun.shadow.camera.right=70;sun.shadow.camera.top=60;sun.shadow.camera.bottom=-60;
+  sun.shadow.camera.far=260;sun.shadow.bias=-0.0006;scene.add(sun);
+  scene.add(new THREE.HemisphereLight(0x8fa8e8,0x8a5a28,0.95));
+  const amb=new THREE.AmbientLight(0xffe0b0,0.25);scene.add(amb);
+  return sun;
+}
+function sunGlow(scene,pos,scale=26){
+  const cv=document.createElement('canvas');cv.width=cv.height=128;const g=cv.getContext('2d');
+  const gr=g.createRadialGradient(64,64,2,64,64,64);gr.addColorStop(0,'rgba(255,240,190,1)');gr.addColorStop(0.25,'rgba(255,190,80,0.85)');gr.addColorStop(1,'rgba(255,140,40,0)');
+  g.fillStyle=gr;g.fillRect(0,0,128,128);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false,fog:false}));
+  sp.position.copy(pos);sp.scale.set(scale,scale,1);scene.add(sp);
+}
+// ---- terrain height functions ----
+function hCover(x,z){
+  let h=0;
+  h+=Math.pow(clamp((Math.abs(x)-26)/55,0,1),1.6)*13;              // side hills
+  h+=Math.pow(clamp((-z-52)/45,0,1),1.5)*17;                        // far ridge
+  h+=Math.sin(x*0.11)*Math.cos(z*0.09)*1.5+Math.sin(x*0.045+z*0.06)*2.0;
+  const lake=clamp(1-Math.abs(z+40)/13,0,1); h=lerp(h,-0.7,lake*lake*0.96); // lake basin
+  const flat=clamp(1-Math.abs(z+8)/16,0,1)*clamp(1-Math.abs(x-4)/34,0,1);
+  h=lerp(h,1.1,flat*0.55);
+  [[-24,-26,-0.4],[37,-30,1.7]].forEach(([cx,cz,ph])=>{const d=Math.hypot(x-cx,z-cz);if(d<18)h=lerp(ph,h,clamp((d-9)/9,0,1))});
+  return h;
+}
+function hValley(x,z){
+  let h=Math.pow(clamp((Math.abs(x)-13)/38,0,1),1.5)*15;
+  h+=Math.pow(clamp((-z-70)/40,0,1),1.5)*14;
+  h+=Math.sin(x*0.13)*Math.cos(z*0.1)*1.3;
+  const river=clamp(1-Math.abs(x)/9,0,1); h=lerp(h,-0.8,river*river*0.97);
+  return h;
+}
+function hDesert(x,z){
+  let h=Math.sin(x*0.05)*Math.cos(z*0.07)*1.6+Math.pow(clamp((-z-38)/42,0,1),1.4)*10;
+  h+=Math.pow(clamp((Math.abs(x)-42)/40,0,1),1.5)*7;
+  const flat=clamp(1-Math.hypot(x,z)/26,0,1); h=lerp(h,0.15,flat*0.9);
+  return h;
+}
+function ribbon(scene,pts,width,color,hFn,yOff=0.14,opacity=1){
+  const curve=new THREE.CatmullRomCurve3(pts);const N=72;const pos=[],idx=[];
+  for(let i=0;i<=N;i++){const t=i/N,p=curve.getPoint(t),tan=curve.getTangent(t);
+    const px=-tan.z,pz=tan.x,pl=Math.hypot(px,pz)||1;
+    [-1,1].forEach(sd=>{const x=p.x+px/pl*width/2*sd,z=p.z+pz/pl*width/2*sd;
+      pos.push(x,Math.max(hFn(x,z),p.y)+yOff,z)});}
+  for(let i=0;i<N;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
+  const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color,roughness:0.95,transparent:opacity<1,opacity,side:THREE.DoubleSide}));
+  m.receiveShadow=true;scene.add(m);return curve;
+}
+function dottedArc(scene,from,to,lift,color,n=22,r=0.17){
+  const mid=from.clone().lerp(to,0.5);mid.y=Math.max(from.y,to.y)+lift;
+  const curve=new THREE.QuadraticBezierCurve3(from,mid,to);
+  const inst=new THREE.InstancedMesh(new THREE.SphereGeometry(r,8,6),
+    new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.5,roughness:0.4}),n);
+  const M=new THREE.Matrix4();
+  for(let i=0;i<n;i++){const p=curve.getPoint(i/(n-1));const sc=0.7+0.6*Math.sin(i/(n-1)*Math.PI);
+    M.makeScale(sc,sc,sc);M.setPosition(p);inst.setMatrixAt(i,M)}
+  scene.add(inst);return curve;
+}
+function beacon(scene,x,y,z,color=0xffc21c,h=7){
+  const g=new THREE.Group();
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.85,h,10,1,true),
+    new THREE.MeshBasicMaterial({color,transparent:true,opacity:0.3,side:THREE.DoubleSide,depthWrite:false}));
+  beam.position.y=h/2;g.add(beam);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.7,0.14,8,26),
+    new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.8,roughness:0.4}));
+  ring.rotation.x=Math.PI/2;ring.position.y=0.25;g.add(ring);
+  g.position.set(x,y,z);scene.add(g);return g;
+}
+function rocks(scene,hFn,count,area){
+  const inst=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.7,0),
+    new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),count);
+  const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),C=new THREE.Color();let placed=0,guard=0;
+  while(placed<count&&guard++<count*20){
+    const x=area.x0+rnd()*(area.x1-area.x0),z=area.z0+rnd()*(area.z1-area.z0),h=hFn(x,z);
+    if(h<area.minY)continue;
+    E.set(rnd()*3,rnd()*3,rnd()*3);Q.setFromEuler(E);
+    const sc=0.35+rnd()*1.1;M.compose(new V3(x,h+0.15*sc,z),Q,new V3(sc,sc*(0.6+rnd()*0.5),sc));
+    inst.setMatrixAt(placed,M);C.setHSL(0.08+rnd()*0.04,0.18+rnd()*0.2,0.32+rnd()*0.2);inst.setColorAt(placed,C);placed++;
+  }
+  inst.count=placed;inst.castShadow=true;scene.add(inst);
+}
+
+// ---- terrain height functions ----
+function hCover(x,z){
+  let h=0;
+  h+=Math.pow(clamp((Math.abs(x)-26)/55,0,1),1.6)*13;              // side hills
+  h+=Math.pow(clamp((-z-52)/45,0,1),1.5)*17;                        // far ridge
+  h+=Math.sin(x*0.11)*Math.cos(z*0.09)*1.5+Math.sin(x*0.045+z*0.06)*2.0+Math.sin(x*0.31+z*0.17)*0.35+Math.cos(z*0.42-x*0.13)*0.28;
+  
+  const flat=clamp(1-Math.abs(z+8)/16,0,1)*clamp(1-Math.abs(x-4)/34,0,1);
+  h=lerp(h,1.1,flat*0.55);
+  return h;
+}
+function hValley(x,z){
+  let h=Math.pow(clamp((Math.abs(x)-13)/38,0,1),1.5)*15;
+  h+=Math.pow(clamp((-z-70)/40,0,1),1.5)*14;
+  h+=Math.sin(x*0.13)*Math.cos(z*0.1)*1.3+Math.sin(x*0.35-z*0.21)*0.3;
+  const river=clamp(1-Math.abs(x)/9,0,1); h=lerp(h,-0.8,river*river*0.97);
+  return h;
+}
+function hDesert(x,z){
+  let h=Math.sin(x*0.05)*Math.cos(z*0.07)*1.6+Math.pow(clamp((-z-38)/42,0,1),1.4)*10;
+  h+=Math.pow(clamp((Math.abs(x)-42)/40,0,1),1.5)*7;
+  const flat=clamp(1-Math.hypot(x,z)/26,0,1); h=lerp(h,0.15,flat*0.9);
+  return h;
+}
+function terrain(hFn,w,d,seg,palette,centerZ=0){
+  const geo=new THREE.PlaneGeometry(w,d,seg,Math.round(seg*d/w));
+  geo.rotateX(-Math.PI/2);
+  const pos=geo.attributes.position;const colors=[];
+  const cTmp=new THREE.Color();
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),z=pos.getZ(i)+centerZ;
+    const h=hFn(x,z);pos.setY(i,h);pos.setZ(i,z);
+  }
+  geo.computeVertexNormals();
+  const nrm=geo.attributes.normal;
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+    const patch=Math.sin(x*0.16+Math.sin(z*0.11)*2.2)*Math.cos(z*0.14+Math.sin(x*0.09)*2.0);
+    let c;
+    if(y<palette.sandY)c=palette.sand;
+    else if(y>palette.rockY||nrm.getY(i)<0.62)c=palette.rock;
+    else if(patch>0.45)c=palette.field;
+    else if(patch<-0.5)c=palette.deep;
+    else c=y>palette.highY?palette.high:palette.base;
+    cTmp.set(c);const v=0.92+((Math.sin(x*12.9898+z*78.233)*43758.5453)%1)*0.14;
+    colors.push(cTmp.r*v,cTmp.g*v,cTmp.b*v);
+  }
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.95,flatShading:true}));
+  m.receiveShadow=true;return m;
+}
+function scatter(scene,hFn,count,area,avoid){
+  const trunkG=new THREE.CylinderGeometry(0.09,0.14,0.8,5);
+  const coneG=new THREE.ConeGeometry(0.75,2.4,7);
+  const trunks=new THREE.InstancedMesh(trunkG,mat(0x6e4525),count);
+  const cones=new THREE.InstancedMesh(coneG,new THREE.MeshStandardMaterial({roughness:0.95,flatShading:true}),count);
+  const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),S=new V3(),P=new V3(),C=new THREE.Color();
+  let placed=0,guard=0;
+  while(placed<count&&guard++<count*30){
+    const x=area.x0+rnd()*(area.x1-area.x0),z=area.z0+rnd()*(area.z1-area.z0);
+    const h=hFn(x,z);if(h<area.minY||h>area.maxY)continue;
+    if(avoid&&avoid(x,z,h))continue;
+    const s=0.8+rnd()*1.15;E.set(0,rnd()*Math.PI*2,0);Q.setFromEuler(E);
+    P.set(x,h+0.35*s,z);S.set(s,s,s);M.compose(P,Q,S);trunks.setMatrixAt(placed,M);
+    P.set(x,h+(0.8+1.15)*s,z);M.compose(P,Q,S);cones.setMatrixAt(placed,M);
+    C.setHSL(0.29+rnd()*0.06,0.62,0.2+rnd()*0.13);cones.setColorAt(placed,C);
+    placed++;
+  }
+  trunks.count=cones.count=placed;cones.castShadow=true;
+  scene.add(trunks,cones);
+}
+function houses(scene,hFn,spots){
+  spots.forEach(([x,z,rot])=>{
+    const g=new THREE.Group();const h=hFn(x,z);
+    const base=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.4,1.8),mat(0xf0e2c8));base.position.y=0.7;
+    const roof=new THREE.Mesh(new THREE.ConeGeometry(1.85,1.1,4),mat(0xa8432e));
+    roof.position.y=1.95;roof.rotation.y=Math.PI/4;roof.scale.set(1,1,0.82);
+    base.castShadow=roof.castShadow=true;g.add(base,roof);
+    g.position.set(x,h,z);g.rotation.y=rot;scene.add(g);
+  });
+}
+function runway(scene,x,y,z,rot,len=17,wid=3.4,mark=null){
+  const g=new THREE.Group();
+  if(mark){const apron=new THREE.Mesh(new THREE.BoxGeometry(wid+1.6,0.1,len+1.6),mat(0xf5f0e0,0.8));apron.position.y=-0.05;g.add(apron)}
+  const strip=new THREE.Mesh(new THREE.BoxGeometry(wid,0.14,len),mat(0x2b3036,0.85));
+  strip.receiveShadow=true;g.add(strip);
+  for(let i=0;i<6;i++){
+    const dash=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.05,1.5),mat(0xf5f0e0,0.7));
+    dash.position.set(0,0.1,-len/2+1.8+i*(len-3.6)/5);g.add(dash);
+  }
+  [-1,1].forEach(e=>{for(let i=-1.5;i<=1.5;i++){const bar=new THREE.Mesh(new THREE.BoxGeometry(wid*0.17,0.06,2.0),mat(0xffffff,0.6));bar.position.set(i*wid*0.24,0.11,e*(len/2-1.5));g.add(bar)}});
+  if(mark){
+    const ringM=new THREE.Mesh(new THREE.TorusGeometry(wid*1.12,0.28,8,36),
+      new THREE.MeshStandardMaterial({color:mark.c,emissive:mark.c,emissiveIntensity:1.5,roughness:0.4}));
+    ringM.rotation.x=Math.PI/2;ringM.position.y=0.35;g.add(ringM);
+    const beam=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.55,11,10,1,true),
+      new THREE.MeshBasicMaterial({color:mark.c,transparent:true,opacity:0.3,side:THREE.DoubleSide,depthWrite:false}));
+    beam.position.y=5.5;g.add(beam);
+    for(let i=0;i<8;i++){[-1,1].forEach(sd=>{
+      const lamp=new THREE.Mesh(new THREE.SphereGeometry(0.3,8,7),
+        new THREE.MeshStandardMaterial({color:0xffc21c,emissive:0xff9a00,emissiveIntensity:2.0}));
+      lamp.position.set(sd*(wid/2+0.45),0.35,-len/2+1.2+i*(len-2.4)/7);g.add(lamp);})}
+    const nc=document.createElement('canvas');nc.width=nc.height=128;const nx=nc.getContext('2d');
+    nx.beginPath();nx.arc(64,64,56,0,7);nx.fillStyle='#'+mark.c.toString(16).padStart(6,'0');nx.fill();
+    nx.lineWidth=8;nx.strokeStyle='#10151a';nx.stroke();
+    nx.fillStyle='#10151a';nx.font='900 76px sans-serif';nx.textAlign='center';nx.fillText(mark.n,64,92);
+    const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(nc),transparent:true,depthTest:false}));
+    spr.scale.set(3.6,3.6,1);spr.position.y=7.8;g.add(spr);
+  }
+  const num=document.createElement('canvas');num.width=num.height=128;const ctx=num.getContext('2d');
+  ctx.fillStyle='#fff';ctx.font='900 92px sans-serif';ctx.textAlign='center';ctx.fillText('12',64,96);
+  const plate=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(num),transparent:true}));
+  plate.rotation.x=-Math.PI/2;plate.position.set(0,0.12,len/2-2.2);g.add(plate);
+  g.position.set(x,y,z);g.rotation.y=rot;scene.add(g);return g;
+}
+function amberLine(scene,hFn,zBase){
+  const pts=[];for(let x=-78;x<=78;x+=3){const z=zBase+Math.sin(x*0.045)*3.2;pts.push(new V3(x,Math.max(hFn(x,z),-0.2)+0.85,z))}
+  const curve=new THREE.CatmullRomCurve3(pts);
+  const N=64;const dash=new THREE.InstancedMesh(new THREE.BoxGeometry(1.9,0.34,0.72),
+    new THREE.MeshStandardMaterial({color:0xffc21c,emissive:0xff9a00,emissiveIntensity:2.2,roughness:0.4}),N);
+  const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),up=new V3(0,1,0);
+  for(let i=0;i<N;i++){
+    const t=i/(N-1),p=curve.getPoint(t),tan=curve.getTangent(t);
+    Q.setFromUnitVectors(new V3(1,0,0),tan.clone().normalize());
+    M.compose(p,Q,new V3(1,1,1));dash.setMatrixAt(i,M);
+  }
+  scene.add(dash);
+  const glow=new THREE.PointLight(0xffb020,60,70,1.6);glow.position.set(0,6,zBase);scene.add(glow);
+  return curve;
+}
+// ---- low-poly aeroplane (nose = -Z) ----
+function latheBody(profile,material,seg=14){
+  const pts=profile.map(([r,y])=>new THREE.Vector2(Math.max(r,0.02),y));
+  const m=new THREE.Mesh(new THREE.LatheGeometry(pts,seg),material);
+  m.rotation.x=Math.PI/2;return m;   // profile +Y becomes +Z (tail)
+}
+function taperedWing(span,rootChord,tipChord,sweep,thick,material){
+  const sh=new THREE.Shape();
+  sh.moveTo(0,-rootChord/2);sh.lineTo(span,-tipChord/2+sweep);
+  sh.lineTo(span,tipChord/2+sweep);sh.lineTo(0,rootChord/2);sh.closePath();
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:thick,bevelEnabled:true,bevelThickness:thick*0.55,bevelSize:0.07,bevelSegments:1});
+  const m=new THREE.Mesh(geo,material);m.rotation.x=Math.PI/2;return m; // shape Y -> Z chord, depth -> -Y
+}
+function aeroplaneV3(main=0xf2ede0,accent=0xd92b20,trim=0x1d5fa8){
+  const g=new THREE.Group();
+  const M=mat(main,0.42),A=mat(accent,0.42),T=mat(trim,0.42),D=mat(0x22282d,0.55);
+  const wingMat=new THREE.MeshStandardMaterial({color:main,roughness:0.42,metalness:0.04,flatShading:true,side:THREE.DoubleSide});
+  const accMat=new THREE.MeshStandardMaterial({color:accent,roughness:0.42,metalness:0.04,flatShading:true,side:THREE.DoubleSide});
+  // fuselage: intentional silhouette, fat cabin tapering to a slim tail
+  const fus=latheBody([[0.03,-3.1],[0.36,-2.98],[0.58,-2.68],[0.67,-2.18],[0.71,-1.45],[0.69,-0.55],
+    [0.61,0.45],[0.49,1.35],[0.35,2.15],[0.21,2.8],[0.06,3.18]],M);
+  fus.scale.set(0.94,1.04,1);g.add(fus);
+  const cowl=latheBody([[0.05,-3.16],[0.4,-3.04],[0.6,-2.74],[0.68,-2.3],[0.69,-2.05]],A);
+  cowl.scale.set(0.95,1.05,1);g.add(cowl);
+  // panel stripes hugging the body
+  [[-1.92,0.7,T],[-1.74,0.705,A],[0.62,0.585,T],[1.55,0.44,A]].forEach(([z,r,mm])=>{
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(r,0.045,7,20),mm);
+    ring.position.z=z;ring.scale.set(0.94,1.04,1);g.add(ring);});
+  // belly fairing + dorsal spine
+  const belly=new THREE.Mesh(new THREE.SphereGeometry(0.55,10,8),T);
+  belly.scale.set(0.85,0.55,2.6);belly.position.set(0,-0.52,-0.5);g.add(belly);
+  const spine=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.3,2.4),A);
+  spine.position.set(0,0.55,1.55);spine.rotation.x=0.1;g.add(spine);
+  // canopy with frame bars + windshield
+  const glass=new THREE.MeshStandardMaterial({color:0x16324e,roughness:0.12,metalness:0.4,flatShading:true});
+  const canopy=new THREE.Mesh(new THREE.SphereGeometry(0.54,12,9),glass);
+  canopy.scale.set(0.88,0.8,1.95);canopy.position.set(0,0.55,-1.05);g.add(canopy);
+  [-1.85,-1.3,-0.72,-0.18].forEach((z,i)=>{
+    const bar=new THREE.Mesh(new THREE.TorusGeometry(0.5-i*0.02,0.045,6,14,Math.PI),D);
+    bar.position.set(0,0.55,z);bar.scale.set(0.92,0.85,1);g.add(bar);});
+  const spineBar=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.07,1.95),D);
+  spineBar.position.set(0,0.97,-1.02);g.add(spineBar);
+  [-1,1].forEach(s=>{ // cabin side windows
+    [0.05,0.62].forEach(z=>{const win=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.34,0.42),glass);
+      win.position.set(s*0.6,0.34,z);win.rotation.z=s*-0.12;g.add(win);});});
+  // wing: two tapered halves with dihedral, accent tips, aileron seams
+  [-1,1].forEach(s=>{
+    const half=new THREE.Group();half.position.set(0,0.78,-0.55);half.rotation.z=s*0.075;
+    const w=taperedWing(4.55,1.5,0.92,0.34,0.13,wingMat);w.scale.x=s;half.add(w);
+    const tip=taperedWing(1.35,1.06,0.92,0.14,0.145,accMat);tip.position.set(s*3.2,0.005,-0.55+0.75);tip.scale.x=s;
+    tip.position.z=0.2;half.add(tip);
+    const ail=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.05,0.07),D);
+    ail.position.set(s*3.1,-0.1,0.62);ail.rotation.y=s*-0.1;half.add(ail);
+    const flap=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.05,0.07),D);
+    flap.position.set(s*1.15,-0.1,0.72);half.add(flap);
+    const nav=new THREE.Mesh(new THREE.SphereGeometry(0.11,8,6),
+      new THREE.MeshStandardMaterial({color:s<0?0xff2a1a:0x2aff5a,emissive:s<0?0xff2a1a:0x2aff5a,emissiveIntensity:2.2}));
+    nav.position.set(s*4.58,0.02,0.32);half.add(nav);
+    g.add(half);
+  });
+  // single nose engine: 3-blade prop + spinner + blur disc
+  {const prop=new THREE.Group();prop.position.set(0,0.02,-3.28);
+   for(let i=0;i<3;i++){const blade=new THREE.Mesh(new THREE.ConeGeometry(0.15,1.35,5),D);
+     blade.scale.set(1,1,0.3);blade.position.y=0.7;blade.rotation.y=0.5;
+     const arm=new THREE.Group();arm.rotation.z=i*Math.PI*2/3;arm.add(blade);
+     const tipDot=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.24,0.05),new THREE.MeshStandardMaterial({color:0xffc21c,emissive:0xff9a00,emissiveIntensity:0.7}));
+     tipDot.position.y=1.26;arm.add(tipDot);prop.add(arm);}
+   const spinner=new THREE.Mesh(new THREE.ConeGeometry(0.22,0.55,10),A);
+   spinner.rotation.x=-Math.PI/2;spinner.position.z=-0.16;prop.add(spinner);
+   g.add(prop);g.userData['prop-1']=prop;g.userData['prop1']=prop;
+   const disc=new THREE.Mesh(new THREE.CircleGeometry(1.42,26),new THREE.MeshBasicMaterial({color:0x1a1a1a,transparent:true,opacity:0.09,side:THREE.DoubleSide,depthWrite:false}));
+   disc.position.set(0,0.02,-3.24);g.add(disc);}
+  [-1,1].forEach(s=>{
+    // struts, exhaust, gear with wheel pants
+    [[s*1.3,-0.02,-0.95,s*0.95],[s*1.3,-0.02,-0.15,s*0.95]].forEach(([x,y,z,rz])=>{
+      const strut=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,2.45,5),D);
+      strut.position.set(x,y,z);strut.rotation.z=rz;g.add(strut);});
+    const exh=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.075,0.55,6),mat(0x6a6a72,0.4));
+    exh.position.set(s*2.18,0.12,-0.35);exh.rotation.x=1.1;g.add(exh);
+    const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.065,0.065,1.15,6),D);
+    leg.position.set(s*0.88,-0.98,-1.2);leg.rotation.z=s*0.32;g.add(leg);
+    const pant=new THREE.Mesh(new THREE.SphereGeometry(0.42,10,8),M);
+    pant.scale.set(0.42,0.85,1.55);pant.position.set(s*1.06,-1.32,-1.2);g.add(pant);
+    const wheel=new THREE.Mesh(new THREE.TorusGeometry(0.33,0.15,9,16),D);
+    wheel.position.set(s*1.06,-1.52,-1.2);wheel.rotation.y=Math.PI/2;g.add(wheel);
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.17,0.2,9),mat(0xb8c0c8,0.35));
+    hub.rotation.z=Math.PI/2;hub.position.copy(wheel.position);g.add(hub);
+  });
+  // tail: shaped fin + tapered stabiliser
+  const finShape=new THREE.Shape();
+  finShape.moveTo(0,0);finShape.quadraticCurveTo(0.25,1.15,0.95,1.42);
+  finShape.lineTo(1.5,1.42);finShape.quadraticCurveTo(1.62,0.7,1.55,0);finShape.closePath();
+  const fin=new THREE.Mesh(new THREE.ExtrudeGeometry(finShape,{depth:0.13,bevelEnabled:true,bevelThickness:0.03,bevelSize:0.03,bevelSegments:1}),accMat);
+  fin.rotation.y=-Math.PI/2;fin.position.set(0.07,0.28,1.72);g.add(fin);
+  [-1,1].forEach(sd=>{const fst=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.34,1.05),M);
+    fst.position.set(sd*0.1,1.28,2.62);fst.rotation.x=0.05;g.add(fst);});
+  const rudder=new THREE.Mesh(new THREE.BoxGeometry(0.05,1.15,0.07),D);
+  rudder.position.set(0,0.95,3.02);rudder.rotation.x=0.06;g.add(rudder);
+  [-1,1].forEach(s=>{
+    const st=taperedWing(1.75,0.95,0.62,0.2,0.09,wingMat);
+    st.position.set(0,0.34,2.78);st.scale.x=s;g.add(st);
+    const stTip=taperedWing(0.55,0.72,0.62,0.06,0.1,accMat);
+    stTip.position.set(s*1.2,0.345,2.92);stTip.scale.x=s;g.add(stTip);
+  });
+  const tailwheel=new THREE.Mesh(new THREE.TorusGeometry(0.18,0.085,8,13),D);
+  tailwheel.position.set(0,-0.4,2.95);tailwheel.rotation.y=Math.PI/2;g.add(tailwheel);
+  // antenna mast + wire, pitot
+  const mast=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.04,0.55,5),D);
+  mast.position.set(0,1.12,0.25);g.add(mast);
+  const wireGeo=new THREE.BufferGeometry().setFromPoints([new V3(0,1.38,0.25),new V3(0,1.62,2.6)]);
+  g.add(new THREE.Line(wireGeo,new THREE.LineBasicMaterial({color:0x111111})));
+  const pitot=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.6,5),mat(0xb8c0c8,0.35));
+  pitot.position.set(-3.4,0.62,-1.35);pitot.rotation.x=Math.PI/2;g.add(pitot);
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true});
+  return g;
+}
+function aeroplane(main=0xf2ede0,accent=0xd92b20,trim=0x1d5fa8){
+  const g=new THREE.Group();const M=mat(main,0.55),A=mat(accent,0.55),T=mat(trim,0.5),D=mat(0x22282d,0.6);
+  const fus=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.62,5.6,10),M);
+  fus.rotation.x=Math.PI/2;fus.position.z=0.2;g.add(fus);           // tail +Z small, nose -Z
+  const nose=new THREE.Mesh(new THREE.CylinderGeometry(0.62,0.5,0.9,10),A);
+  nose.rotation.x=Math.PI/2;nose.position.z=-2.85;g.add(nose);
+  const canopy=new THREE.Mesh(new THREE.SphereGeometry(0.52,10,8),new THREE.MeshStandardMaterial({color:0x1c3d5a,roughness:0.15,metalness:0.35,flatShading:true}));
+  canopy.scale.set(0.92,0.78,1.9);canopy.position.set(0,0.52,-1.15);g.add(canopy);
+  const wing=new THREE.Mesh(new THREE.BoxGeometry(8.6,0.13,1.25),M);wing.position.set(0,0.72,-0.55);g.add(wing);
+  [-1,1].forEach(s=>{
+    const tip=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.15,1.28),A);tip.position.set(s*3.65,0.72,-0.55);g.add(tip);
+    const nac=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.36,1.7,8),T);
+    nac.rotation.x=Math.PI/2;nac.position.set(s*1.85,0.42,-0.75);g.add(nac);
+    const disc=new THREE.Mesh(new THREE.CircleGeometry(0.85,24),
+      new THREE.MeshBasicMaterial({color:0x222222,transparent:true,opacity:0.28,side:THREE.DoubleSide}));
+    disc.position.set(s*1.85,0.42,-1.68);g.add(disc);g.userData['disc'+s]=disc;
+    const blade=new THREE.Mesh(new THREE.BoxGeometry(0.13,1.6,0.05),D);
+    blade.position.copy(disc.position);g.add(blade);g.userData['blade'+s]=blade;
+    const strut=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,2.5,5),D);
+    strut.position.set(s*1.35,-0.05,-0.5);strut.rotation.z=s*0.98;g.add(strut);
+    const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,1.05,5),D);
+    leg.position.set(s*0.85,-0.95,-1.15);leg.rotation.z=s*0.35;g.add(leg);
+    const wheel=new THREE.Mesh(new THREE.TorusGeometry(0.34,0.15,8,14),D);
+    wheel.position.set(s*1.02,-1.45,-1.15);wheel.rotation.y=Math.PI/2;g.add(wheel);
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.2,8),mat(0x9aa2a8,0.4));
+    hub.rotation.z=Math.PI/2;hub.position.copy(wheel.position);g.add(hub);
+  });
+  const fin=new THREE.Mesh(new THREE.BoxGeometry(0.12,1.35,1.15),A);fin.position.set(0,0.72,2.75);fin.rotation.x=-0.22;g.add(fin);
+  const stab=new THREE.Mesh(new THREE.BoxGeometry(3.1,0.11,0.85),M);stab.position.set(0,0.28,2.95);g.add(stab);
+  [-1,1].forEach(s=>{const t=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.13,0.88),A);t.position.set(s*1.25,0.28,2.95);g.add(t)});
+  const stripe=new THREE.Mesh(new THREE.CylinderGeometry(0.635,0.6,0.55,10),T);
+  stripe.rotation.x=Math.PI/2;stripe.position.z=-1.95;g.add(stripe);
+  const tailwheel=new THREE.Mesh(new THREE.TorusGeometry(0.17,0.08,7,12),D);
+  tailwheel.position.set(0,-0.42,2.95);tailwheel.rotation.y=Math.PI/2;g.add(tailwheel);
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true});
+  return g;
+}
+function spinProps(plane,t){[-1,1].forEach(s=>{const b=plane.userData['blade'+s];if(b)b.rotation.z=t*28+s})}
+function storm(scene){
+  const g=new THREE.Group();const cols=[0x2c3a5e,0x1e2a48,0x3d5484,0x46598a];
+  for(let i=0;i<26;i++){
+    const s=new THREE.Mesh(new THREE.IcosahedronGeometry(5+rnd()*6,0),mat(cols[i%4],1));
+    s.position.set(-68+rnd()*62,17.5+rnd()*6,-78+rnd()*16);s.scale.y=0.48;g.add(s);
+  }
+  for(let i=0;i<12;i++){ // low front row, advancing edge
+    const s=new THREE.Mesh(new THREE.IcosahedronGeometry(3.6+rnd()*3.4,0),mat(cols[(i+1)%4],1));
+    s.position.set(-54+rnd()*46,14.2+rnd()*2.4,-64+rnd()*8);s.scale.y=0.52;g.add(s);
+  }
+  const sheet=new THREE.Mesh(new THREE.PlaneGeometry(56,17),
+    new THREE.MeshBasicMaterial({color:0x8fb4d8,transparent:true,opacity:0.14,side:THREE.DoubleSide,depthWrite:false}));
+  sheet.position.set(-31,8.4,-54);sheet.rotation.y=0.22;g.add(sheet);
+  const boltPts=[[0,0,0],[-1.8,-4.4,0],[0.5,-4.6,0],[-2.6,-10,0]];
+  const bolt=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(boltPts.map(p=>new V3(...p))),12,0.26,5),
+    new THREE.MeshStandardMaterial({color:0xffe27a,emissive:0xffd23c,emissiveIntensity:3.6}));
+  bolt.position.set(-27,18.5,-60);bolt.scale.setScalar(1.3);g.add(bolt);
+  const rainGeo=new THREE.BufferGeometry();const rp=[];
+  for(let i=0;i<950;i++){const x=-62+rnd()*58,y=0.5+rnd()*16,z=-68+rnd()*32;rp.push(x,y,z,x-1.15,y-3.5,z)}
+  rainGeo.setAttribute('position',new THREE.Float32BufferAttribute(rp,3));
+  g.add(new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:0xd6e6f5,transparent:true,opacity:0.5})));
+  const rain2=new THREE.BufferGeometry();const rp2=[];
+  for(let i=0;i<380;i++){const x=-56+rnd()*46,y=1+rnd()*14,z=-58+rnd()*24;rp2.push(x,y,z,x-1.5,y-4.6,z)}
+  rain2.setAttribute('position',new THREE.Float32BufferAttribute(rp2,3));
+  g.add(new THREE.LineSegments(rain2,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0.62})));
+  scene.add(g);return bolt;
+}
+function makeRenderer(id){
+  const cv=document.getElementById(id);
+  const r=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+  r.setPixelRatio(Math.min(devicePixelRatio,1.6));
+  r.setSize(cv.clientWidth,cv.clientHeight,false);
+  r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+  r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.12;
+  return r;
+}
+const views={};
+// ---------- COVER ----------
+(function(){
+  const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xd98a4a,85,230);
+  scene.add(skyDome(0x1d2f66,0x6a4a8c,0xf59a3c));
+  lights(scene,new V3(-46,34,-30));
+  sunGlow(scene,new V3(-72,17,-120),52);
+  scene.add(terrain(hCover,190,140,110,{sand:0xe8d9a0,sandY:-0.15,rock:0x4a5a7d,rockY:13,field:0xc9a13a,deep:0x5d8f2a,base:0x86b535,high:0xa8c33a,highY:5},-25));
+  const lake=new THREE.Mesh(new THREE.PlaneGeometry(190,26),
+    new THREE.MeshStandardMaterial({color:0xf2c96b,roughness:0.12,metalness:0.55,emissive:0x8a5a10,emissiveIntensity:0.35}));
+  lake.rotation.x=-Math.PI/2;lake.position.set(0,-0.25,-40);lake.receiveShadow=true;scene.add(lake);
+  scatter(scene,hCover,300,{x0:-85,x1:85,z0:-62,z1:22,minY:0.4,maxY:11},(x,z)=>Math.abs(z+40)<11||Math.hypot(x-4,z+6)<17||(z>0&&x>14)||Math.hypot(x+24,z+26)<14.5||Math.hypot(x-37,z+30)<14.5||(x>15&&x<62&&z>-36&&z<3));
+  houses(scene,hCover,[[-40,-12,0.4],[48,-32,-0.3],[56,-22,0.9],[-44,-30,0.2],[62,-30,-0.6],[-52,-16,1.1],[12,-2,0.5],[-22,2,-0.4]]);
+  runway(scene,-24,hCover(-24,-26)+0.18,-26,0.45,20,5.2,{c:0x3ddc84,n:'2'});
+  runway(scene,37,hCover(37,-30)+0.18,-30,-0.85,22,6.2,{c:0xff8a3c,n:'1'});
+  amberLine(scene,hCover,-30);
+  [[-56,-92,24,24],[-26,-98,30,30],[6,-102,34,33],[40,-96,28,27],[72,-88,22,21]].forEach(([x,z,r,h])=>{
+    const peak=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),mat(0x3d5484,1));
+    peak.position.set(x,h/2-3,z);peak.rotation.y=rnd()*3;scene.add(peak);
+    const cap=new THREE.Mesh(new THREE.ConeGeometry(r*0.34,h*0.34,7),mat(0xf7e8d0,0.9));
+    cap.position.set(x,h-3-h*0.17,z);cap.rotation.y=peak.rotation.y;scene.add(cap);
+  });
+  const bolt=storm(scene);
+  const plane=aeroplane();plane.position.set(0.5,6.6,0);plane.rotation.set(0.03,0.1,-0.14);plane.scale.setScalar(1.45);scene.add(plane);
+  const cam=new THREE.PerspectiveCamera(47,1280/468,0.1,600);
+  cam.position.set(-7,12,14);cam.lookAt(6.5,3.6,-25);
+  views.cover={r:makeRenderer('gl-cover'),scene,cam,tick:t=>{plane.position.y=6.6+Math.sin(t*1.4)*0.22;plane.rotation.z=-0.13+Math.sin(t*0.9)*0.035;spinProps(plane,t);bolt.material.emissiveIntensity=2.2+Math.sin(t*13)*1.1}};
+})();
+// ---------- RINGS ----------
+(function(){
+  const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xe8b06a,70,200);
+  scene.add(skyDome(0x3a5a9c,0xd9a05a,0xffc873));
+  lights(scene,new V3(38,36,-24),0xffc478,2.9);
+  sunGlow(scene,new V3(58,26,-115),44);
+  scene.add(terrain(hValley,170,150,105,{sand:0xe8d9a0,sandY:-0.15,rock:0x6a6a72,rockY:13,field:0xc9a13a,deep:0x4e7d24,base:0x7fae2e,high:0x9cbf45,highY:5},-30));
+  const river=new THREE.Mesh(new THREE.PlaneGeometry(15,150),
+    new THREE.MeshStandardMaterial({color:0xbfe0d8,roughness:0.1,metalness:0.5,emissive:0x5a7a6a,emissiveIntensity:0.25}));
+  river.rotation.x=-Math.PI/2;river.position.set(0,-0.3,-30);scene.add(river);
+  scatter(scene,hValley,420,{x0:-80,x1:80,z0:-85,z1:25,minY:0.4,maxY:12},(x)=>Math.abs(x)<11);
+  // viaduct
+  const stone=mat(0x9a7a56,0.95),stoneD=mat(0x7d6244,0.95);
+  [-26,-13,13,26].forEach(x=>{
+    const p=new THREE.Mesh(new THREE.BoxGeometry(3.4,17,3.4),stone);
+    p.position.set(x,hValley(x,-34)+7.2,-34);p.castShadow=p.receiveShadow=true;scene.add(p);
+    const cap=new THREE.Mesh(new THREE.BoxGeometry(4.4,1.1,4.4),stoneD);
+    cap.position.set(x,p.position.y+8.9,-34);scene.add(cap);
+  });
+  const deck=new THREE.Mesh(new THREE.BoxGeometry(88,1.15,4.2),stone);
+  deck.position.set(0,16.9,-34);deck.castShadow=true;scene.add(deck);
+  [-19.5,0,19.5].forEach(x=>{
+    const arch=new THREE.Mesh(new THREE.TorusGeometry(6.4,0.85,7,14,Math.PI),stone);
+    arch.position.set(x,10.4,-34);arch.castShadow=true;scene.add(arch);
+  });
+  const rail=new THREE.Mesh(new THREE.BoxGeometry(88,0.5,0.4),mat(0x5a4632));
+  rail.position.set(0,17.7,-32);scene.add(rail);
+  // ring red/white
+  const ring=new THREE.Group();
+  for(let i=0;i<8;i++){
+    const seg=new THREE.Mesh(new THREE.TorusGeometry(3.4,0.42,9,10,Math.PI/4),
+      mat(i%2?0xf5f0e0:0xe23b2e,0.5));
+    seg.rotation.z=i*Math.PI/4;seg.castShadow=true;ring.add(seg);
+  }
+  ring.position.set(0,5.4,-21);scene.add(ring);
+  const plane=aeroplane(0xe8dcc0,0xb03a2e,0x8a6a3a);
+  plane.position.set(0,3.6,4);plane.rotation.z=0.05;scene.add(plane);
+  const cam=new THREE.PerspectiveCamera(48,1280/468,0.1,600);
+  cam.position.set(0,5.6,14.5);cam.lookAt(0,4.4,-24);
+  views.rings={r:makeRenderer('gl-rings'),scene,cam,tick:t=>{plane.position.y=3.6+Math.sin(t*1.6)*0.16;plane.rotation.z=0.05+Math.sin(t)*0.03;ring.rotation.z=Math.sin(t*0.7)*0.04;spinProps(plane,t)}};
+})();
+// ---------- REFIT ----------
+(function(){
+  const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xf0a63c,65,190);
+  scene.add(skyDome(0x3a5a9c,0xe8862e,0xffc21c));
+  lights(scene,new V3(-34,30,18),0xffc478,3.1);
+  sunGlow(scene,new V3(-70,20,-90),50);
+  scene.add(terrain(hDesert,180,140,150,{sand:0xf0c06a,sandY:-2,rock:0xb56a35,rockY:8,field:0xe8a83c,deep:0xd98a2e,base:0xf0b04a,high:0xf7c873,highY:3.5},-22));
+  // hangar
+  const hangar=new THREE.Group();
+  const hBase=new THREE.Mesh(new THREE.BoxGeometry(17,6.5,11),mat(0xc96a2e,0.9));hBase.position.y=3.25;
+  const hRoof=new THREE.Mesh(new THREE.CylinderGeometry(5.6,5.6,17,12,1,false,0,Math.PI),mat(0x8a4a24,0.85));
+  hRoof.rotation.z=Math.PI/2;hRoof.rotation.y=Math.PI/2;hRoof.position.y=6.5;hRoof.scale.set(1,1,1);
+  const hDoor=new THREE.Mesh(new THREE.BoxGeometry(9,5.2,0.3),mat(0x3c3c3c,0.8));hDoor.position.set(0,2.6,5.6);
+  hangar.add(hBase,hRoof,hDoor);hangar.position.set(23,0.1,-19);hangar.rotation.y=-0.42;
+  for(let i=0;i<9;i++){const rib=new THREE.Mesh(new THREE.BoxGeometry(0.22,6.5,0.14),mat(0xa85424,0.9));
+    rib.position.set(-8+i*2,3.25,5.56);hangar.add(rib);}
+  const signCv=document.createElement('canvas');signCv.width=1024;signCv.height=160;
+  const sg=signCv.getContext('2d');sg.fillStyle='#22282d';sg.fillRect(0,0,1024,160);
+  sg.strokeStyle='#ffc21c';sg.lineWidth=10;sg.strokeRect(8,8,1008,144);
+  sg.fillStyle='#ffc21c';sg.font='900 92px "Noto Sans Condensed",sans-serif';sg.textAlign='center';
+  sg.fillText('PALM WELL · FUEL · REPAIRS',512,112);
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(13,2.03),
+    new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(signCv)}));
+  sign.position.set(0,5.7,5.62);hangar.add(sign);
+  hangar.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(hangar);
+  // crates, sacks, ladder, windsock, cacti, dirt track
+  [[9.5,2.5,0.4],[10.6,2.2,-0.3],[10,3.4,0.9],[-9,-6,0.2]].forEach(([x,z,r])=>{
+    const crate=new THREE.Mesh(new THREE.BoxGeometry(1.25,1.25,1.25),mat(0xa87a44,0.9));
+    crate.position.set(x,hDesert(x,z)+0.63,z);crate.rotation.y=r;crate.castShadow=true;scene.add(crate);
+    const lid=new THREE.Mesh(new THREE.BoxGeometry(1.35,0.14,1.35),mat(0x8a6234,0.9));
+    lid.position.set(x,crate.position.y+0.68,z);lid.rotation.y=r;scene.add(lid);});
+  [[7.6,4.6],[8.5,5.2]].forEach(([x,z])=>{
+    const sack=new THREE.Mesh(new THREE.SphereGeometry(0.55,9,7),mat(0xd9c9a0,0.95));
+    sack.scale.set(1,0.78,1);sack.position.set(x,hDesert(x,z)+0.42,z);sack.castShadow=true;scene.add(sack);});
+  const hosePts=[new V3(-5.4,0.9,4.9),new V3(-3.4,0.25,3.6),new V3(-1.2,0.3,1.8),new V3(0.1,1.7,0.2)];
+  const hose=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hosePts),24,0.11,7),mat(0x22282d,0.7));
+  hose.castShadow=true;scene.add(hose);
+  const sockPole=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.09,5.6,6),mat(0x8a929a,0.4));
+  sockPole.position.set(-13.5,hDesert(-13.5,-9)+2.8,-9);scene.add(sockPole);
+  const sock=new THREE.Mesh(new THREE.ConeGeometry(0.42,2.2,9,1,true),
+    new THREE.MeshStandardMaterial({color:0xff8a3c,roughness:0.7,side:THREE.DoubleSide,flatShading:true}));
+  sock.rotation.z=Math.PI/2-0.28;sock.position.set(-12.4,sockPole.position.y+2.55,-9);scene.add(sock);
+  [[-26,-2],[24,-14],[-20,-24],[30,-4],[16,-26]].forEach(([x,z])=>{
+    const cactus=new THREE.Group();const cm=mat(0x2e7d5b,0.9);
+    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.4,2.6,8),cm);trunk.position.y=1.3;cactus.add(trunk);
+    [-1,1].forEach(sd=>{const arm=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.24,1.1,7),cm);
+      arm.position.set(sd*0.62,1.75,0);cactus.add(arm);
+      const elbow=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,0.7,7),cm);
+      elbow.rotation.z=Math.PI/2;elbow.position.set(sd*0.42,1.25,0);cactus.add(elbow);});
+    cactus.position.set(x,hDesert(x,z),z);cactus.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(cactus);});
+  ribbon(scene,[new V3(-14,0,22),new V3(-6,0,10),new V3(1,0,2),new V3(10,0,-6),new V3(18,0,-13)],3.0,0xd9a860,hDesert,0.1);
+  rocks(scene,hDesert,80,{x0:-70,x1:70,z0:-55,z1:20,minY:-1});
+  // palms
+  [[-19,-13],[-24,-19],[26,-8],[-15,-4]].forEach(([x,z])=>{
+    const g=new THREE.Group();const h=hDesert(x,z);
+    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.26,4.6,6),mat(0x7a4a2b));
+    trunk.position.y=2.3;trunk.rotation.z=0.12;g.add(trunk);
+    for(let i=0;i<7;i++){
+      const frond=new THREE.Mesh(new THREE.ConeGeometry(0.34,3.4,4),mat(0x2e7d5b,0.9));
+      const a=i/7*Math.PI*2;frond.position.set(Math.cos(a)*1.25+0.55,4.85,Math.sin(a)*1.25);
+      frond.rotation.set(Math.sin(a)*1.15,0,-Math.cos(a)*1.15);g.add(frond);
+    }
+    g.position.set(x,h,z);g.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(g);
+  });
+  // fuel drums
+  [[-6.5,4.6],[-5.2,5.1],[-3.9,4.7],[6.8,3.4],[8,4.1]].forEach(([x,z])=>{
+    const drum=new THREE.Mesh(new THREE.CylinderGeometry(0.52,0.52,1.25,11),mat(0xe23b2e,0.6));
+    drum.position.set(x,hDesert(x,z)+0.63,z);drum.castShadow=true;scene.add(drum);
+    const band=new THREE.Mesh(new THREE.CylinderGeometry(0.54,0.54,0.16,11),mat(0x8a150c,0.6));
+    band.position.set(x,drum.position.y+0.3,z);scene.add(band);
+  });
+  [[-46,-72,24,22],[-12,-80,30,27],[28,-76,26,23],[58,-68,20,18]].forEach(([x,z,r,h])=>{
+    const mesa=new THREE.Mesh(new THREE.CylinderGeometry(r*0.55,r,h,7),mat(0xb56a35,1));
+    mesa.position.set(x,h/2-2,z);scene.add(mesa);
+    [0.32,0.55,0.78].forEach((f,li)=>{const band=new THREE.Mesh(
+      new THREE.CylinderGeometry(r*(1-f*0.45)+0.25,r*(1-f*0.45)+0.4,h*0.09,7),
+      mat([0x9a5428,0xc97c3c,0x8a4a24][li],1));
+      band.position.set(x,h*f-2,z);scene.add(band);});
+  });
+  const plane=aeroplaneV3(0xf2ede0,0x1d5fa8,0x2e7fc2);
+  plane.position.set(-1.6,2.25,-1);plane.rotation.y=0.8;plane.scale.setScalar(1.66);scene.add(plane);
+  const cam=new THREE.PerspectiveCamera(44,1280/540,0.1,600);
+  cam.position.set(-9.5,4.8,11);cam.lookAt(2.5,2.2,-4);
+  views.refit={r:makeRenderer('gl-refit'),scene,cam,tick:t=>{spinProps(plane,t*0.25)}};
+})();
+// ---------- DELIVERED inset ----------
+(function(){
+  const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xe8862e,40,140);
+  scene.add(skyDome(0x2c4170,0xe8862e,0xffc21c));
+  lights(scene,new V3(-24,16,10),0xffb45e,3.0);
+  sunGlow(scene,new V3(-46,11,-70),34);
+  scene.add(terrain(hDesert,150,110,80,{sand:0xf0c06a,sandY:-2,rock:0xb56a35,rockY:8,field:0xc9a13a,deep:0x8fbf35,base:0xa8c33a,high:0xf7c873,highY:3.5},-18));
+  runway(scene,2,0.32,-2,Math.PI/2,30);
+  const plane=aeroplane();plane.position.set(1,1.85,-2);plane.rotation.y=Math.PI/2+0.12;scene.add(plane);
+  scatter(scene,hDesert,120,{x0:-60,x1:60,z0:-55,z1:12,minY:0.6,maxY:9},(x,z)=>Math.abs(z+2)<8);
+  const cam=new THREE.PerspectiveCamera(42,300/138,0.1,500);
+  cam.position.set(-2,3.1,10.5);cam.lookAt(2,1.8,-3);
+  views.delivered={r:makeRenderer('gl-delivered'),scene,cam,tick:t=>{spinProps(plane,t*0.4)}};
+})();
+function activeView(){
+  const on=document.querySelector('.frame.on');if(!on)return views.cover;
+  return views[on.id.replace('f-','')]||views.cover;
+}
+const t0=performance.now();
+function frame(){
+  requestAnimationFrame(frame);
+  const t=(performance.now()-t0)/1000;const v=activeView();
+  if(v.tick)v.tick(t);v.r.render(v.scene,v.cam);
+}
+// render every view once so all frames are warm, then animate active
+Object.values(views).forEach(v=>{if(v.tick)v.tick(0.6);v.r.render(v.scene,v.cam)});
+frame();
+})();
+
 </script></body></html>

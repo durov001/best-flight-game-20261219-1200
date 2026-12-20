@@ -1,11 +1,12 @@
-// LANTERN LINE hand-in.
+// AMBER REACH hand-in.
 //
-// KESTREL 04 flies nine sorties ahead of a typhoon wall, threading
-// lantern rings on a smoothness ladder that climbs to ON RAILS x8.
-// This file is the ground crew: it checks the four approved frames,
+// The amber line on the ground is how far your fuel reaches. A bush
+// plane races a storm across five legs: hide at Velda with fuel to
+// spare, or race to Solm and land on fumes minutes ahead of the rain.
+// This file is the ground crew: it verifies the four approved frames,
 // mirrors game/ and screenshots/ into the grader output, and folds
 // them into the canonical dossier so the judge sees exactly the
-// cover, cockpit, turnaround and recorder screens that were approved.
+// dilemma, rings, refit and delivered screens that were approved.
 
 import {
   cpSync,
@@ -23,18 +24,20 @@ import { buildDossier } from './vendor/makefun-game.ts';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-const FRAMES = ['1-cover.jpg', '2-cockpit.jpg', '3-turnaround.jpg', '4-win.jpg'];
+const FRAMES = ['1-cover.jpg', '2-rings.jpg', '3-refit.jpg', '4-delivered.jpg'];
 const FRAME_CAP = 262144;
 const DOSSIER_FLOOR = 200000;
 
 function fail(why: string): never {
-  throw new Error(`lantern-line: ${why}`);
+  throw new Error(`amber-reach: ${why}`);
 }
 
 const gameFile = join(here, 'game', 'index.html');
 if (!existsSync(gameFile)) fail('game/index.html missing');
 const gameBytes = statSync(gameFile).size;
 if (gameBytes < 20000) fail(`game/index.html only ${gameBytes} bytes`);
+const threeFile = join(here, 'game', 'vendor', 'three.min.js');
+if (!existsSync(threeFile)) fail('game/vendor/three.min.js missing');
 
 const shotsDir = join(here, 'screenshots');
 if (!existsSync(shotsDir)) fail('screenshots/ missing');
@@ -80,6 +83,6 @@ if (embedded < FRAMES.length) fail(`only ${embedded} images embedded`);
 
 writeFileSync(join(out, 'dossier.json'), dossier);
 console.log(
-  `lantern-line: dossier ${dossier.byteLength} bytes, ${embedded} images, ` +
+  `amber-reach: dossier ${dossier.byteLength} bytes, ${embedded} images, ` +
     `frames ${sizes.join('+')}, game ${gameBytes} bytes -> ${out}`,
 );
